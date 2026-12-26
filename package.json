@@ -1,0 +1,30 @@
+{
+  "name": "bitlab-hardware",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "build": "npm run check && node scripts/build.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:ui": "node tests/ui.mjs && node tests/motion.mjs",
+    "verify": "npm run build && npm test && npm run test:ui",
+    "format": "prettier --write src scripts tests"
+  },
+  "dependencies": {
+    "lucide-react": "0.468.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@webgpu/types": "^0.1.74",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1",
+    "prettier": "^3.10.3",
+    "typescript": "5.7.3",
+    "vite": "6.4.6"
+  }
+}
