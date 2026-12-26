@@ -24,6 +24,7 @@ const html = template
   .replace(/<script id="offline-entry">.*?<\/script>/, '')
   .replace('</head>', () => `<style>${css}</style>\n<!--\n${licenses.join('\n')}\n-->\n</head>`)
   .replace('<script type="module" src="/src/main.tsx"></script>', () => `<script>${js}</script>`)
+  .replace(/\r\n?/g, '\n')
 if (html.includes('id="offline-entry"') || html.includes('src="/src/main.tsx"') || !html.includes(js))
   throw Error('Portable HTML failed validation')
 await writeFile('硬件实验室.html', html)
