@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ArrowLeft, Download, Lightbulb } from 'lucide-react'
+import { ArrowLeft, Download, Lightbulb, ArrowRight } from 'lucide-react'
 import { Selector } from './scenes/Labs'
-import { cases, engines, evaluatePlan, type Plan } from './estimation'
+import { TimingCheck, downloadText } from './TimingCheck'
+import { cases, engines, evaluatePlan, planOK, type Plan } from './estimation'
 import { fmt } from './model'
 import { key, useSaved } from './state'
 import { Art } from './Art'
@@ -46,8 +47,14 @@ function results(plan: Plan) {
   }
 }
 const strings = (p: Plan) => Object.fromEntries(Object.entries(p).map(([k, n]) => [k, String(n)]))
-export function Planner({ close }: { close: () => void }) {
-  const [stored, put] = useSaved(key + '.planner', cases[0])
+export function Planner({ close, initial }: { close: () => void; initial: 'estimate' | 'measure' }) {
+  const [mode, setMode] = useState(initial)
+  const estimating = mode === 'estimate'
+  const toggle = (to: 'estimate' | 'measure') => {
+    setMode(to)
+    window.scrollTo({ top: 0 })
+  }
+  const [stored, put] = useSaved(key + '.planner', cases[0], planOK)
   const [values, update] = useState(strings(stored))
   const plan = { ...stored }
   for (const { items } of groups)
@@ -97,108 +104,128 @@ export function Planner({ close }: { close: () => void }) {
       '',
       '请先检查依赖关系与共享写入，说明哪里可以并行。保留原始单线程实现作基准，固定输入规模和随机种子。说明各阶段计时点并校验数值一致性。预热后重复运行至少 5 次，报告中位数、波动、峰值内存、硬件和软件环境。GPU 计时请同步，分别报告纯计算和含传输的全程时间。请保留真实测量数据，未运行的结果标为待测。',
     ]
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'BitLab-性能评估.md'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 2000)
+    downloadText('BitLab-性能评估.md', lines.join('\n'), 'text/markdown')
   }
   return (
     <div className="planner fade">
-      <button className="link" onClick={close}>
-        <ArrowLeft size={17} />
-        返回本机实测
-      </button>
+      <div className="tc-top subtop">
+        <button className="link" onClick={close}>
+          <ArrowLeft size={17} />
+          返回本机实测
+        </button>
+        <div className="tc-toggle" role="group" aria-label="评估步骤">
+          <button aria-pressed={estimating} onClick={() => toggle('estimate')}>
+            1　估算方案
+          </button>
+          <button aria-pressed={!estimating} onClick={() => toggle('measure')}>
+            2　复核计时
+          </button>
+        </div>
+      </div>
       <div className="page-heading">
         <div>
-          <h1>评估我的程序</h1>
-          <p>从一段耗时的代码入手，代入自己的计时和估算值，比较三种方案的全程用时。</p>
+          <h1>{estimating ? '评估我的程序' : '复核程序计时'}</h1>
+          <p>
+            {estimating
+              ? '从一段耗时的代码入手，代入自己的计时和估算值，比较三种方案的全程用时。'
+              : '用同一份任务的多轮计时，检查预计耗时与实际表现相差多少。'}
+          </p>
         </div>
-        <Selector label="载入示例" list={cases.map((c) => c.name)} value={selected} on={reset} />
+        {estimating && (
+          <Selector label="载入示例" list={cases.map((c) => c.name)} value={selected} on={reset} />
+        )}
       </div>
-      <div className="plan-grid">
-        <div className="block plan-form">
-          {groups.map((g, i) => (
-            <section key={i}>
-              <h3>
-                {i + 1}　{g.title}
-              </h3>
-              <p>{g.detail}</p>
-              <div>
-                {g.items.map(([k, label, unit]) => (
-                  <label key={k}>
-                    {label}
-                    <div>
-                      <input
-                        type="number"
-                        aria-label={label}
-                        min={0}
-                        step={k === 'cores' ? 1 : 'any'}
-                        value={values[k]}
-                        onChange={(e) => change(k, e.target.value)}
-                      />
-                      <span>{unit}</span>
-                    </div>
-                  </label>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <div className="block prediction" aria-live="polite">
-          <div className="subtop">
-            <h2>预计端到端耗时</h2>
-            <span className="small-label">{selected === -1 ? '自填参数' : '示例参数'}</span>
-          </div>
-          {!r ? (
-            <div className="tip">{error}</div>
-          ) : (
-            <>
-              <div className="timings">
-                {r.times.map((t, i) => (
-                  <div key={i}>
-                    <div className="subtop">
-                      <b>{engines[i]}</b>
-                      <strong>{time(t)}</strong>
-                    </div>
-                    <div className="bar">
-                      <i style={{ width: (100 * t) / Math.max(...r.times) + '%' }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="response">
-                <div className="row">
-                  <Art id={[2, 4, 5][r.winner]} />
-                  <strong>
-                    {engines.filter((_, i) => r.times[i] === r.fastest).join(' 与 ')} 最快
-                    <br />
-                    相对基线 {format(r.speed)}×
-                  </strong>
+      <div hidden={estimating}>
+        <TimingCheck plan={plan} selected={selected} edit={() => toggle('estimate')} />
+      </div>
+      {estimating && (
+        <div className="plan-grid">
+          <div className="block plan-form">
+            {groups.map((g, i) => (
+              <section key={i}>
+                <h3>
+                  {i + 1}　{g.title}
+                </h3>
+                <p>{g.detail}</p>
+                <div>
+                  {g.items.map(([k, label, unit]) => (
+                    <label key={k}>
+                      {label}
+                      <div>
+                        <input
+                          type="number"
+                          aria-label={label}
+                          min={0}
+                          step={k === 'cores' ? 1 : 'any'}
+                          value={values[k]}
+                          onChange={(e) => change(k, e.target.value)}
+                        />
+                        <span>{unit}</span>
+                      </div>
+                    </label>
+                  ))}
                 </div>
-                {guidance}
-              </div>
-              <div className="breakdown">
-                <b>拆开看耗时</b>
-                <p>
-                  保留其他阶段 {time(r.rest)}。多核方案另加 {time(r.multi - r.rest - plan.cost)} 的热点计算和{' '}
-                  {time(plan.cost)} 的开销。GPU 另加 {time(plan.kernel)} 计算、{time(plan.launch)} 启动和{' '}
-                  {time(r.transfer)} 传输。
-                </p>
-              </div>
-              <div className="gate-desc">
-                <Lightbulb size={17} />
-                假设固定任务、负载均衡、阶段没有重叠，并且数据能放进显存。最终用相同输入和精度实测验证。
-              </div>
-              <button className="primary" onClick={report}>
-                <Download size={17} />
-                导出评估与验证清单
-              </button>
-            </>
-          )}
+              </section>
+            ))}
+          </div>
+          <div className="block prediction" aria-live="polite">
+            <div className="subtop">
+              <h2>预计端到端耗时</h2>
+              <span className="small-label">{selected === -1 ? '自填参数' : '示例参数'}</span>
+            </div>
+            {!r ? (
+              <div className="tip">{error}</div>
+            ) : (
+              <>
+                <div className="timings">
+                  {r.times.map((t, i) => (
+                    <div key={i}>
+                      <div className="subtop">
+                        <b>{engines[i]}</b>
+                        <strong>{time(t)}</strong>
+                      </div>
+                      <div className="bar">
+                        <i style={{ width: (100 * t) / Math.max(...r.times) + '%' }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="response">
+                  <div className="row">
+                    <Art id={[2, 4, 5][r.winner]} />
+                    <strong>
+                      {engines.filter((_, i) => r.times[i] === r.fastest).join(' 与 ')} 最快
+                      <br />
+                      相对基线 {format(r.speed)}×
+                    </strong>
+                  </div>
+                  {guidance}
+                </div>
+                <div className="breakdown">
+                  <b>拆开看耗时</b>
+                  <p>
+                    保留其他阶段 {time(r.rest)}。多核方案另加 {time(r.hotMulti)} 的热点计算和{' '}
+                    {time(plan.cost)} 的开销。GPU 另加 {time(plan.kernel)} 计算、{time(plan.launch)} 启动和{' '}
+                    {time(r.transfer)} 传输。
+                  </p>
+                </div>
+                <div className="gate-desc">
+                  <Lightbulb size={17} />
+                  假设固定任务、负载均衡、阶段没有重叠，并且数据能放进显存。最终用相同输入和精度实测验证。
+                </div>
+                <button className="primary" onClick={() => toggle('measure')}>
+                  用计时复核估算
+                  <ArrowRight size={17} />
+                </button>
+                <button className="secondary" onClick={report}>
+                  <Download size={17} />
+                  导出评估与验证清单
+                </button>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

@@ -47,7 +47,7 @@ function App() {
   const [screen, setScreen] = useState(0)
   const [returnPage, setReturnPage] = useState(0)
   const [round, setRound] = useState(0)
-  const [planning, plan] = useState(false)
+  const [planning, plan] = useState<'estimate' | 'measure' | null>(null)
   const [tour, showTour] = useState(false)
   const [epoch, bump] = useState(0)
   const [modal, open] = useState('')
@@ -65,7 +65,7 @@ function App() {
   const goPage = (n: number) => {
     setScreen(n)
     showTour(false)
-    plan(false)
+    plan(null)
     window.scrollTo({ top: 0 })
   }
   const tourStart = () => {
@@ -74,7 +74,7 @@ function App() {
   }
   const planner = () => {
     goPage(3)
-    plan(true)
+    plan('estimate')
   }
   const advanced = (current: number) => {
     setStudy((prev) => ({ ...prev, current }))
@@ -313,9 +313,15 @@ function App() {
             <Handbook advanced={advanced} initial={id} go={go} tour={tourStart} />
           )
         ) : planning ? (
-          <Planner close={() => goPage(3)} />
+          <Planner initial={planning} close={() => goPage(3)} />
         ) : (
-          <Bench planner={planner} />
+          <Bench
+            planner={planner}
+            compare={() => {
+              goPage(3)
+              plan('measure')
+            }}
+          />
         )}
       </main>
       <dialog

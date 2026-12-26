@@ -12,11 +12,22 @@ import {
 import { Art, Mascot } from './Art'
 import { key, useSaved } from './state'
 import { fmt } from './model'
-import { measure, names, titles, median, testSizes, sizeNames, csvLog, type RecordSet } from './measure'
+import {
+  measure,
+  names,
+  titles,
+  median,
+  testSizes,
+  sizeNames,
+  csvLog,
+  windows,
+  workersList,
+  recentRuns,
+  runFilename,
+  type RecordSet,
+} from './measure'
 import { Selector } from './scenes/Labs'
 import { measureGPU } from './gpuTrial'
-const windows = [3, 15, 63]
-const workersList = [2, 4, 8]
 function date(t: number) {
   return new Date(t).toLocaleString('zh-CN', {
     month: 'numeric',
@@ -30,7 +41,7 @@ function exportResults(r: RecordSet) {
   const url = URL.createObjectURL(new Blob(['\ufeff' + csvLog(r)], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = 'BitLab-' + (r.mode ? 'memory' : 'workers') + '-' + r.at + '.csv'
+  a.download = runFilename(r)
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
@@ -147,8 +158,9 @@ function Result({ r }: { r: RecordSet }) {
     </div>
   )
 }
-export function Bench({ planner }: { planner: () => void }) {
-  const [records, log] = useSaved<RecordSet[]>(key + '.runs', [])
+export function Bench({ planner, compare }: { planner: () => void; compare: () => void }) {
+  const [history, log] = useSaved<RecordSet[]>(key + '.runs', [], Array.isArray)
+  const records = recentRuns(history)
   const [current, pick] = useState<RecordSet | undefined>(records[0])
   const [mode, choose] = useState(current?.mode ?? 0)
   const [windowSize, changeWindow] = useState(current?.windowSize ?? 15)
@@ -174,7 +186,7 @@ export function Bench({ planner }: { planner: () => void }) {
         mode === 2
           ? await measureGPU(testSizes[size], windowSize, session.signal, tick)
           : await measure(mode, testSizes[size], num, session.signal, tick)
-      log((prev) => [result, ...prev.slice(0, 7)])
+      log((prev) => [result, ...recentRuns(prev).slice(0, 7)])
       pick(result)
     } catch (e) {
       if (!session.signal.aborted) oops((e as Error).message)
@@ -195,6 +207,10 @@ export function Bench({ planner }: { planner: () => void }) {
             <BarChart3 size={17} />
             评估我的程序
           </button>
+          <button disabled={busy} className="secondary" onClick={compare}>
+            <CheckCircle2 size={17} />
+            复核程序计时
+          </button>
           <div className="logical">
             <Art id={2} />
             <div>
@@ -204,6 +220,11 @@ export function Bench({ planner }: { planner: () => void }) {
           </div>
         </div>
       </div>
+      {history.length !== records.length && (
+        <p role="status" className="tip">
+          部分实测记录无法读取，已跳过。其余记录仍然可以查看。
+        </p>
+      )}
       <div className="bench-grid">
         <div className="col bench-left">
           <section className="block config">

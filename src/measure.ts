@@ -13,7 +13,42 @@ export type RecordSet = {
 
 export const testSizes = [262144, 2097152, 8388608]
 export const sizeNames = ['26 万', '210 万', '839 万']
-export const median = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]
+export function median(a: number[]) {
+  if (!a.length) throw Error('需要至少一个样本。')
+  const sorted = [...a].sort((x, y) => x - y)
+  const i = Math.floor(a.length / 2)
+  return a.length % 2 ? sorted[i] : (sorted[i - 1] + sorted[i]) / 2
+}
+export const windows = [3, 15, 63]
+export const workersList = [2, 4, 8]
+function recordOK(r: RecordSet) {
+  const duration = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1e9
+  return (
+    !!r &&
+    [0, 1, 2].includes(r.mode) &&
+    testSizes.includes(r.n) &&
+    Number.isSafeInteger(r.at) &&
+    r.at > 0 &&
+    r.at < 8.64e15 &&
+    Number.isFinite(r.answer) &&
+    Number.isSafeInteger(r.logical) &&
+    r.logical >= 0 &&
+    (r.mode === 2
+      ? r.workers === 1 &&
+        windows.includes(r.windowSize!) &&
+        typeof r.adapter === 'string' &&
+        r.adapter.length <= 256
+      : workersList.includes(r.workers)) &&
+    Array.isArray(r.samples) &&
+    r.samples.length === 5 &&
+    r.samples.every((s) => s && duration(s.a) && duration(s.b) && (r.mode !== 2 || duration(s.resident)))
+  )
+}
+export function recentRuns(records: RecordSet[]) {
+  return records.filter(recordOK).slice(0, 8)
+}
+export const runFilename = (r: RecordSet) =>
+  'BitLab-' + ['workers', 'memory', 'gpu'][r.mode] + '-' + r.at + '.csv'
 export const names = (mode: number, workers: number) =>
   mode === 2
     ? ['CPU 单线程', 'GPU 含往返']
