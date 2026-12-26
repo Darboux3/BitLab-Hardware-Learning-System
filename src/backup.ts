@@ -1,11 +1,25 @@
 import type { Progress } from './state'
 import { defaults, type V } from './model.ts'
 import { connect, presets, parts, type Circuit, type Node } from './circuit.ts'
+import { studyOK, type Study } from './advanced/study.ts'
 
-export type Snapshot = { schema: 'bitlab-1'; chapter: number; progress: Progress[]; board: Circuit }
+export type Snapshot = {
+  schema: 'bitlab-1'
+  chapter: number
+  progress: Progress[]
+  board: Circuit
+  study?: Study
+}
 const isInt = (n: number, max: number, min = 0) => Number.isSafeInteger(n) && n <= max && n >= min
 export const chapterOK = (index: number) => isInt(index, 7)
 function controlsOK(v: V, i: number) {
+  if (
+    !v ||
+    typeof v !== 'object' ||
+    Array.isArray(v) ||
+    Object.keys(v).length !== Object.keys(defaults[i]).length
+  )
+    return false
   const {
     a,
     b,
@@ -28,7 +42,6 @@ function controlsOK(v: V, i: number) {
     size,
     device,
   } = v
-  if (!v || Object.keys(v).length !== Object.keys(defaults[i]).length) return false
   switch (i) {
     case 0:
       return isInt(a, 1) && isInt(b, 1) && isInt(gate, 3)
@@ -129,7 +142,8 @@ export function parseBackup(raw: string): Snapshot {
     data?.schema !== 'bitlab-1' ||
     !chapterOK(data.chapter) ||
     !progressOK(data.progress) ||
-    !boardOK(data.board)
+    !boardOK(data.board) ||
+    (data.study !== undefined && !studyOK(data.study))
   )
     throw Error('备份格式或参数无效。')
   return data

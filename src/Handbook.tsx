@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, Search, X, ArrowUpRight, BookMarked, Copy, Check } from 'lucide-react'
+import { topics } from './advanced/course'
 import { course } from './course'
 import { pad, workloads } from './model'
 import { Art } from './Art'
@@ -7,7 +8,9 @@ export function Handbook({
   initial,
   go,
   tour,
+  advanced,
 }: {
+  advanced: (i: number) => void
   initial: number
   go: (i: number) => void
   tour: () => void
@@ -23,6 +26,12 @@ export function Handbook({
     window.scrollTo({ top: 0 })
   }
   const filter = text.trim().toLowerCase()
+  const related = topics.findIndex((t) => t.link === id)
+  const extra = topics.flatMap((c, i) =>
+    [...c.terms, [c.title, c.intuition]].flatMap(([s, p], k) =>
+      (s + p + c.name).toLowerCase().includes(filter) ? [{ i, s, p, k }] : [],
+    ),
+  )
   const results = course.flatMap((c, i) =>
     [...c.terms, [c.title, c.explain + ' ' + c.example]].flatMap(([s, p], k) =>
       (s + p + c.name).toLowerCase().includes(filter) ? [{ i, s, p, k }] : [],
@@ -67,7 +76,7 @@ export function Handbook({
         </div>
         {filter ? (
           <section className="block book-body">
-            <h2>找到 {results.length} 条相关内容</h2>
+            <h2>找到 {results.length + extra.length} 条相关内容</h2>
             {results.map(({ i, s, p, k }) => (
               <button className="search-result" key={i + '-' + k} onClick={() => choose(i)}>
                 <b>
@@ -79,7 +88,18 @@ export function Handbook({
                 <span>{p}</span>
               </button>
             ))}
-            {!results.length && <p>换个词试试。也可以在章节目录里直接选择感兴趣的内容。</p>}
+            {extra.map(({ i, s, p, k }) => (
+              <button className="search-result" key={'ax-' + i + '-' + k} onClick={() => advanced(i)}>
+                <b>
+                  {s}
+                  <small>
+                    进阶实验 {pad(i + 1)} · {topics[i].name}
+                  </small>
+                </b>
+                <span>{p}</span>
+              </button>
+            ))}
+            {!results.length && !extra.length && <p>换个词试试。也可以在章节目录里直接选择感兴趣的内容。</p>}
           </section>
         ) : (
           <section className="block book-body fade" key={id}>
@@ -150,6 +170,16 @@ export function Handbook({
                   ))}
                 </div>
               </div>
+            )}
+            {related >= 0 && (
+              <button className="book-extra" onClick={() => advanced(related)}>
+                <Art id={id} />
+                <span>
+                  <small>进阶实验 · {topics[related].name}</small>
+                  {topics[related].title}
+                </span>
+                <ArrowRight size={18} />
+              </button>
             )}
             <div className="references">
               <h3>

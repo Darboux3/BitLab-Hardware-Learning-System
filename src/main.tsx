@@ -15,6 +15,7 @@ import {
   AlertCircle,
   Settings,
   MonitorSmartphone,
+  Microscope,
 } from 'lucide-react'
 import { DataPanel } from './DataPanel'
 import { chapterOK, progressOK } from './backup'
@@ -28,16 +29,24 @@ import { Handbook } from './Handbook'
 import { Workshop } from './Workshop'
 import { Planner } from './Planner'
 import { Bench } from './Bench'
+import { Advanced } from './advanced/Advanced'
+import { topics } from './advanced/course'
+import { Review } from './Review'
+import { newStudy, studyOK, mastered, reviewList } from './advanced/study'
 import { createRoot } from 'react-dom/client'
 import './style.css'
+import './advanced/advanced.css'
 
-const pages = ['学习课堂', '电路工坊', '知识手册', '本机实测']
+const pages = ['学习课堂', '电路工坊', '知识手册', '本机实测', '进阶实验']
 function App() {
   const [id, select] = useSaved<number>(key + '.id', 0, chapterOK)
   const [progress, put] = useSaved<Progress[]>(key, start(), progressOK)
+  const [study, setStudy] = useSaved(key + '.study', newStudy(), studyOK)
   const [sound, mute] = useSaved(key + '.sound', false)
   const [reduced, reduce] = useSaved(key + '.motion', matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [screen, setScreen] = useState(0)
+  const [returnPage, setReturnPage] = useState(0)
+  const [round, setRound] = useState(0)
   const [planning, plan] = useState(false)
   const [tour, showTour] = useState(false)
   const [epoch, bump] = useState(0)
@@ -47,6 +56,7 @@ function App() {
   const route = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const finished = progress.filter(done).length
+  const joined = study.scores.filter(mastered).length
   const save = (patch: Partial<Progress>) =>
     put((prev) => prev.map((s, i) => (i === id ? { ...s, ...patch } : s)))
   const ring = () => {
@@ -65,6 +75,11 @@ function App() {
   const planner = () => {
     goPage(3)
     plan(true)
+  }
+  const advanced = (current: number) => {
+    setStudy((prev) => ({ ...prev, current }))
+    goPage(4)
+    open('')
   }
   const go = (i: number) => {
     select(i)
@@ -98,6 +113,10 @@ function App() {
   const next = () => (id === 7 ? open('学习记录') : go(id + 1))
   const uncompleted = progress.findIndex((p) => !done(p))
   const all = progress.reduce((n, p) => n + p.tasks + p.quiz, 0)
+  const reviews = reviewList(progress, study)
+  const pending = reviews.filter((q) => q.needs).length
+  const related = topics.findIndex((t) => t.link === id)
+  const totalExtra = study.scores.reduce((n, p) => n + p.tasks + p.quiz, 0)
   return (
     <div
       className={'app' + (reduced ? ' reduce' : '')}
@@ -115,7 +134,15 @@ function App() {
             <em>硬件实验室</em>
           </button>
           <nav className="mainnav" aria-label="主导航">
-            {[BookOpen, Blocks, BookMarked, Gauge].map((Icon, i) => (
+            {(
+              [
+                [BookOpen, 0],
+                [Microscope, 4],
+                [Blocks, 1],
+                [BookMarked, 2],
+                [Gauge, 3],
+              ] as const
+            ).map(([Icon, i]) => (
               <button
                 key={i}
                 className={screen === i ? 'active' : ''}
@@ -131,12 +158,17 @@ function App() {
             <button className="prog" onClick={() => open('学习记录')} aria-label="学习记录">
               <span
                 className="ring"
-                style={{ background: 'conic-gradient(var(--teal) ' + (all / 48) * 360 + 'deg, #e7e3d9 0)' }}
+                style={{
+                  background:
+                    'conic-gradient(var(--teal) ' +
+                    (screen === 4 ? totalExtra / 25 : all / 48) * 360 +
+                    'deg, #e7e3d9 0)',
+                }}
               />
-              <span>学习进度</span>
+              <span>{screen === 4 ? '进阶进度' : '主线进度'}</span>
               <b>
-                {finished}
-                <i> / 8</i>
+                {screen === 4 ? joined : finished}
+                <i> / {screen === 4 ? 5 : 8}</i>
               </b>
             </button>
             <span className="divider" />
@@ -188,6 +220,15 @@ function App() {
                   章节路线
                 </h2>
                 <div className="row">
+                  {related >= 0 && (
+                    <>
+                      <button className="all related-lab" onClick={() => advanced(related)}>
+                        <Microscope size={16} />
+                        {topics[related].name}
+                      </button>
+                      <span className="divider related-lab" />
+                    </>
+                  )}
                   <button className="all tour-link" onClick={tourStart}>
                     <MonitorSmartphone size={17} />
                     整机导览
@@ -231,13 +272,45 @@ function App() {
               </div>
             </section>
           </>
+        ) : screen === 5 ? (
+          <Review
+            key={round}
+            list={reviews}
+            save={setStudy}
+            progress={progress}
+            put={put}
+            close={() => goPage(returnPage)}
+            ring={ring}
+            lesson={(q) => {
+              if (q.track) {
+                setStudy((prev) => ({
+                  ...prev,
+                  scores: prev.scores.map((s, i) => (i === q.id ? { ...s, tab: 0 } : s)),
+                }))
+                advanced(q.id)
+              } else {
+                put((prev) => prev.map((p, i) => (i === q.id ? { ...p, tab: 0 } : p)))
+                go(q.id)
+              }
+            }}
+          />
+        ) : screen === 4 ? (
+          <Advanced
+            study={study}
+            save={setStudy}
+            choose={advanced}
+            go={go}
+            bench={() => goPage(3)}
+            paused={!!modal}
+            ring={ring}
+          />
         ) : screen === 1 ? (
           <Workshop key={epoch} />
         ) : screen === 2 ? (
           tour ? (
             <Tour go={go} back={() => showTour(false)} />
           ) : (
-            <Handbook initial={id} go={go} tour={tourStart} />
+            <Handbook advanced={advanced} initial={id} go={go} tour={tourStart} />
           )
         ) : planning ? (
           <Planner close={() => goPage(3)} />
@@ -276,8 +349,18 @@ function App() {
               <DataPanel
                 id={id}
                 progress={progress}
+                study={study}
                 restore={(s) => {
                   localStorage.setItem(key + '.board', JSON.stringify(s.board))
+                  setStudy(
+                    (prev) =>
+                      s.study ?? {
+                        ...prev,
+                        cleared: Object.fromEntries(
+                          Object.entries(prev.cleared).filter(([k]) => k.startsWith('1-')),
+                        ),
+                      },
+                  )
                   bump((e) => e + 1)
                   put(s.progress)
                   select(s.chapter)
@@ -287,7 +370,7 @@ function App() {
               />
               {clear ? (
                 <div className="response caution">
-                  确认清空 8 章的学习记录？此操作无法撤销，电路工坊作品会保留。
+                  确认清空 8 章主线、进阶实验和复习记录？此操作无法撤销，电路工坊作品与实测记录会保留。
                   <div className="row">
                     <button className="secondary" onClick={() => ask(false)}>
                       取消
@@ -297,6 +380,7 @@ function App() {
                       onClick={() => {
                         bump((e) => e + 1)
                         put(start())
+                        setStudy(newStudy())
                         select(0)
                         goPage(0)
                         open('')
@@ -319,12 +403,43 @@ function App() {
                 <div className="stats">
                   <Mascot size={54} happy />
                   <div>
-                    <h3>{finished === 8 ? '完成全部课程！' : finished + ' / 8 章节已完成'}</h3>
+                    <h3>{finished === 8 ? '主线全部完成！' : '主线 ' + finished + ' / 8 章'}</h3>
                     <p>
                       实验 {progress.reduce((a, p) => a + p.tasks, 0)} / 24　测验{' '}
-                      {progress.reduce((a, p) => a + p.quiz, 0)} / 24
+                      {progress.reduce((a, p) => a + p.quiz, 0)} / 24　进阶 {joined} / 5
                     </p>
                   </div>
+                </div>
+              )}
+              {modal === '学习记录' && (
+                <div className="record-actions">
+                  <button
+                    className="secondary"
+                    onClick={() => {
+                      if (screen !== 5) setReturnPage(screen === 4 ? 4 : 0)
+                      goPage(5)
+                      open('')
+                      setRound((n) => n + 1)
+                    }}
+                  >
+                    <BookMarked size={16} />
+                    复习站 · {pending ? '待重练 ' + pending + ' 题' : '混合自测'}
+                  </button>
+
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      if (uncompleted === -1 && joined < 5) {
+                        advanced(study.scores.findIndex((s, i) => !mastered(s, i)))
+                      } else if (uncompleted === -1) {
+                        goPage(3)
+                        open('')
+                      } else go(uncompleted)
+                    }}
+                  >
+                    {uncompleted === -1 ? (joined < 5 ? '前往进阶实验' : '去本机实测') : '继续未完成的章节'}
+                    <ArrowRight size={17} />
+                  </button>
                 </div>
               )}
               <div className="modal-route">
@@ -343,7 +458,7 @@ function App() {
                             progress[i].quiz +
                             '/3' +
                             (progress[i].miss.some(Boolean)
-                              ? '　重试 ' + progress[i].miss.reduce((a, n) => a + n, 0) + ' 次'
+                              ? '　答错 ' + progress[i].miss.reduce((a, n) => a + n, 0) + ' 次'
                               : '')
                           : (i < 2 ? '电路基础' : i < 4 ? '核心架构' : i < 6 ? '并行计算' : '性能分析') +
                             ' · ' +
@@ -355,20 +470,20 @@ function App() {
                   </button>
                 ))}
               </div>
-              {modal === '学习记录' && (
-                <button
-                  className="primary"
-                  onClick={() => {
-                    if (uncompleted === -1) {
-                      goPage(3)
-                      open('')
-                    } else go(uncompleted)
-                  }}
-                >
-                  {uncompleted === -1 ? '去本机实测' : '继续未完成的章节'}
-                  <ArrowRight size={17} />
-                </button>
-              )}
+              <div className="extra-menu">
+                <h3>
+                  <Microscope size={18} /> 进阶实验　{joined} / 5
+                </h3>
+                {topics.map((t, i) => (
+                  <button key={i} onClick={() => advanced(i)}>
+                    <span>{t.name}</span>
+                    <small>
+                      挑战 {study.scores[i].tasks}/3　小测 {study.scores[i].quiz}/2
+                    </small>
+                    {mastered(study.scores[i], i) ? <Check size={15} /> : <ChevronRight size={15} />}
+                  </button>
+                ))}
+              </div>
             </>
           )}
         </article>

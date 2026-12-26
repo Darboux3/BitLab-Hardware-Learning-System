@@ -208,7 +208,7 @@ async function walkthrough(p) {
     console.log('PASS', i + 1, course[i].name)
   }
   await click(p, '查看学习记录')
-  await waitText(p, '完成全部课程！')
+  await waitText(p, '主线全部完成！')
   await shot(p, 'completion')
   await click(p, '关闭')
   await p.reload()
