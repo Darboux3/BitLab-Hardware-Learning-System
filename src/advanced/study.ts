@@ -7,6 +7,7 @@ export type ExtraProgress = { tab: number; tasks: number; quiz: number; miss: nu
 export interface Study {
   current: number
   labs: Experiments
+  pins?: Partial<Experiments>
   scores: ExtraProgress[]
   cleared: Record<string, number>
 }
@@ -43,6 +44,10 @@ export function studyOK(s: Study) {
     objectLike(s) &&
     intIn(s.current, 0, topics.length - 1) &&
     experimentsOK(s.labs) &&
+    (s.pins === undefined ||
+      (objectLike(s.pins) &&
+        Object.keys(s.pins).every((k) => modelKeys.includes(k as keyof Experiments)) &&
+        experimentsOK({ ...blankExperiments(), ...s.pins }))) &&
     Array.isArray(s.scores) &&
     s.scores.length === topics.length &&
     s.scores.every(

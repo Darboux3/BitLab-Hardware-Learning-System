@@ -210,3 +210,42 @@ test('mixed reviews sample both tracks and require independent answers without c
   assert.equal(reviewList(main, s).filter((q) => q.needs).length, 1)
   assert.ok([...s.scores, ...main].every((row) => !row.quiz && !row.tasks))
 })
+
+import { pinLab, reference, compareLabs, comparisonText } from '../src/advanced/comparison.ts'
+
+test('one independent pinned experiment per topic, reversible swaps and validated optional backup pins', () => {
+  let study = newStudy()
+  for (let i = 0; i < 5; i++) study = pinLab(study, i, 'save')
+  assert.ok(studyOK(study))
+  assert.deepEqual(study.pins, study.labs)
+  const saved = { ...study, labs: { ...study.labs, warp: { ...study.labs.warp, stride: 8 } } }
+  assert.equal(reference(saved, 3).warp.stride, 1)
+  assert.equal(pinLab(saved, 3, 'swap').labs.warp.stride, 1)
+  assert.deepEqual(pinLab(pinLab(saved, 3, 'swap'), 3, 'swap'), saved)
+  assert.equal(reference(pinLab(saved, 3, 'clear'), 3), null)
+  assert.deepEqual(reference(saved, 2).counter, study.labs.counter)
+  assert.ok(studyOK(JSON.parse(JSON.stringify(saved))))
+  assert.equal(studyOK({ ...saved, pins: null }), false)
+  assert.equal(studyOK({ ...saved, pins: { counter: { mode: 1, order: 'AB' } } }), false)
+  assert.equal(studyOK({ ...saved, pins: { something: 42 } }), false)
+})
+test('comparisons make workload mismatches visible and real speed is never inferred from bytes', () => {
+  const a = blankExperiments()
+  const b = blankExperiments()
+  a.matrix.step = 64
+  b.matrix.order = 0
+  assert.match(compareLabs(1, a, b).note, /两边都读完/)
+  b.matrix.step = 64
+  assert.match(compareLabs(1, a, b).note, /少读 768 B（75%）/)
+  assert.match(comparisonText(1, a, b), /不能直接换算为加速比/)
+  b.warp.active = 8
+  assert.match(compareLabs(3, a, b).note, /线程数不同/)
+  b.counter.order = 'ABABAB'
+  a.counter.order = 'AAABBB'
+  assert.match(compareLabs(2, a, b).note, /结果不同/)
+  b.reg = halfClock(b.reg)
+  assert.match(compareLabs(0, a, b).note, /0 变到 5/)
+  b.budget.tokens = 8192
+  assert.match(compareLabs(4, a, b).note, /增加 0.5 GiB/)
+  for (let i = 0; i < 5; i++) assert.doesNotMatch(comparisonText(i, a, b), /NaN|undefined|Infinity/)
+})

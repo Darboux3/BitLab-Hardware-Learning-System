@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode, type KeyboardEvent } from 'react'
 import { ChevronRight, Undo2 } from 'lucide-react'
 import type { Experiments } from './engine'
 
@@ -103,4 +103,33 @@ export function Message({ children, warn = false }: { children: ReactNode; warn?
       {children}
     </div>
   )
+}
+// A dense bank of pins has one Tab stop. Arrow up / down follow the current responsive grid.
+export function gridKey(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
+  const at = buttons.indexOf(event.target as HTMLButtonElement)
+  if (at < 0) return
+  const cols = buttons.filter((b) => b.offsetTop === buttons[0].offsetTop).length
+  const next: Record<string, number> = {
+    ArrowLeft: at - 1,
+    ArrowRight: at + 1,
+    ArrowUp: at - cols,
+    ArrowDown: at + cols,
+    Home: 0,
+    End: buttons.length - 1,
+  }
+  if (!Object.hasOwn(next, event.key)) return
+  event.preventDefault()
+  const target = buttons[next[event.key]]
+  if (!target) return
+  target.focus()
+}
+export function useGrid(active: number) {
+  const [focus, set] = useState<number | null>(null)
+  return (n: number) => ({
+    tabIndex: n === (focus ?? active) ? 0 : -1,
+    onFocus: () => set(n),
+    onBlur: () => set(null),
+  })
 }

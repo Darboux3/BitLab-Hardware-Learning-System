@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   BookOpen,
   FlaskConical,
@@ -22,6 +22,9 @@ import type { ExtraProgress } from './study'
 
 type GuideProps = {
   id: number
+  preview: boolean
+  onChallenge: (n: number | null) => void
+  back: () => void
   labs: Experiments
   progress: ExtraProgress
   patch: (v: Partial<ExtraProgress>) => void
@@ -30,7 +33,7 @@ type GuideProps = {
   next: () => void
   ring: () => void
 }
-function Tasks({ id, labs, progress: p, patch, reset, ring, change }: GuideProps) {
+function Tasks({ id, labs, progress: p, patch, reset, ring, change, preview, onChallenge }: GuideProps) {
   const { tasks } = topics[id]
   const [replay, select] = useState<number | null>(null)
   const [solved, solvedAt] = useState<number | null>(null)
@@ -38,6 +41,10 @@ function Tasks({ id, labs, progress: p, patch, reset, ring, change }: GuideProps
   const [hint, tip] = useState(false)
   const idx = solved ?? replay ?? p.tasks
   const task = tasks[idx]
+  useEffect(() => {
+    onChallenge(task && solved === null ? idx : null)
+    return () => onChallenge(null)
+  }, [task, idx, solved, onChallenge])
   const begin = (n: number) => {
     check(false)
     tip(false)
@@ -94,13 +101,15 @@ function Tasks({ id, labs, progress: p, patch, reset, ring, change }: GuideProps
             {hint ? '收起提示' : '给我一点提示'}
           </button>
           {hint && <p className="tip">{task.hint}</p>}
-          {checking && (
+          {preview && <p className="tip">请先退出演示，或采用当前步骤后再验证。</p>}
+          {!preview && checking && (
             <div role="status" className={'response' + (reason ? ' caution' : '')}>
               {reason || '已满足条件，可以再次验证。'}
             </div>
           )}
           <button
             className="primary push"
+            disabled={preview}
             onClick={() => {
               if (reason) {
                 check(true)
@@ -193,7 +202,10 @@ export function Guide(props: GuideProps) {
     t = topics[id]
   const help = explain(id, labs)
   return (
-    <aside className="block ax-guide">
+    <aside id="lab-guide" tabIndex={-1} aria-label="进阶讲解与挑战" className="block ax-guide">
+      <button className="ax-skip" onClick={props.back}>
+        返回实验操作
+      </button>
       <nav className="tabs" aria-label="进阶学习步骤">
         {[BookOpen, FlaskConical, ClipboardCheck].map((Icon, i) => (
           <button

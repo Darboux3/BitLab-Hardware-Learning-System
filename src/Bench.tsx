@@ -9,6 +9,7 @@ import {
   History,
   BarChart3,
 } from 'lucide-react'
+import { downloadText } from './download'
 import { Art, Mascot } from './Art'
 import { key, useSaved } from './state'
 import { fmt } from './model'
@@ -38,12 +39,7 @@ function date(t: number) {
   })
 }
 function exportResults(r: RecordSet) {
-  const url = URL.createObjectURL(new Blob(['\ufeff' + csvLog(r)], { type: 'text/csv;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = runFilename(r)
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 2000)
+  downloadText(runFilename(r), '\ufeff' + csvLog(r), 'text/csv')
 }
 function output(r: RecordSet) {
   const a = median(r.samples.map((s) => s.a)),

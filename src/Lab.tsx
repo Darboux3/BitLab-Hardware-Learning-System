@@ -234,7 +234,8 @@ function Practice({
   ring,
   set,
   changeTab,
-}: LabProps & Pick<SceneProps, 'set'> & { changeTab: (t: number) => void }) {
+  preview,
+}: LabProps & { preview: boolean } & Pick<SceneProps, 'set'> & { changeTab: (t: number) => void }) {
   const [hint, give] = useState(false)
   const [feedback, respond] = useState(0)
   const [redo, repeat] = useState(-1)
@@ -329,7 +330,8 @@ function Practice({
           )}
         </>
       )}
-      <button className="primary push" onClick={submit}>
+      {preview && <p className="tip">正在预览。点演示说明旁的对号采用这一步，或点叉号恢复原设置。</p>}
+      <button className="primary push" disabled={preview} onClick={submit}>
         {feedback === 1 ? (redo >= 0 ? '返回实验结果' : idx === 2 ? '完成实验' : '下一个实验') : '验证结果'}{' '}
         {feedback === 1 ? <ArrowRight size={18} /> : <CheckCircle2 size={18} />}
       </button>
@@ -338,19 +340,26 @@ function Practice({
 }
 export function Lab(props: LabProps) {
   const { p, id, save, book } = props
-  const { tab, v } = p
+  const { tab } = p
   const l = course[id]
   const [expanded, expand] = useState(false)
   const [index, step] = useState(-1)
   const [running, play] = useState(false)
   const [rate, speed] = useState(1)
-  const [demoV, init] = useState(v)
   const [resetKey, reset] = useState(0)
   const panel = useRef<HTMLDivElement>(null)
-  const demo = frames(id, index < 0 ? v : demoV)
+  const demo = frames(id, p.v)
+  const v = { ...p.v }
+  for (let j = 0; j <= index; j++) Object.assign(v, demo[j].state)
+  const [hidden, visibility] = useState(document.hidden)
+  useEffect(() => {
+    const update = () => visibility(document.hidden)
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
   const changeTab = (tab: number) => {
     save({ tab })
-    play(false)
+    stop()
   }
   useEffect(() => {
     if (panel.current) panel.current.scrollTop = 0
@@ -368,20 +377,13 @@ export function Lab(props: LabProps) {
     stop()
     save({ v: { ...defaults[id] } })
   }
-  const jump = (to: number) => {
-    if (index === -1) init(v)
-    const k = Math.max(0, Math.min(demo.length - 1, to))
-    step(k)
-    const snapshot = { ...(index === -1 ? v : demoV) }
-    for (let j = 0; j <= k; j++) Object.assign(snapshot, demo[j].state)
-    save({ v: snapshot })
-  }
+  const jump = (to: number) => step(Math.max(0, Math.min(demo.length - 1, to)))
   const toggle = () => {
     if (!running && (index === -1 || index === demo.length - 1)) jump(0)
     play(!running)
   }
   useEffect(() => {
-    if (!running || props.isModal) return
+    if (!running || props.isModal || hidden) return
     const timer = window.setTimeout(
       () => (index < demo.length - 1 ? jump(index + 1) : play(false)),
       (id === 3 ? 1550 : 2700) / rate,
@@ -417,7 +419,15 @@ export function Lab(props: LabProps) {
                   {index + 1}/{demo.length}
                 </span>
                 {demo[index].caption}
-                <button aria-label="关闭演示说明" onClick={stop}>
+                <button
+                  className="adopt-preview"
+                  title="采用这一步"
+                  aria-label="采用这一步"
+                  onClick={() => set({})}
+                >
+                  <Check size={16} />
+                </button>
+                <button aria-label="关闭演示说明" title="恢复演示前的设置" onClick={stop}>
                   <X size={16} />
                 </button>
               </div>
@@ -557,7 +567,7 @@ export function Lab(props: LabProps) {
               </button>
             </div>
           ) : tab === 1 ? (
-            <Practice {...props} set={set} changeTab={changeTab} />
+            <Practice {...props} preview={index >= 0} p={{ ...p, v }} set={set} changeTab={changeTab} />
           ) : (
             <Quiz {...props} changeTab={changeTab} />
           )}

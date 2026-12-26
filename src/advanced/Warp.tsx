@@ -1,11 +1,13 @@
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { warp } from './engine'
 import { seq, pad, fmt } from '../model'
-import { Values, KPIs, Message, type PanelProps } from './widgets'
+import { Values, KPIs, gridKey, useGrid, Message, type PanelProps } from './widgets'
 
 export function WarpPanel({ v, update }: PanelProps<'warp'>) {
   const r = warp(v),
     f = r.focus
+  const lane = useGrid(v.lane),
+    sector = useGrid(f.sector)
   return (
     <>
       <div className="ax-toolbar warp-controls">
@@ -36,11 +38,17 @@ export function WarpPanel({ v, update }: PanelProps<'warp'>) {
           <strong>线程束　/　WARP 0</strong>
           <small>亮色线程共用一段</small>
         </div>
-        <div className="lane-group">
+        <div
+          className="lane-group"
+          role="group"
+          aria-label="线程编号，方向键移动，回车选择"
+          onKeyDown={gridKey}
+        >
           {seq(32).map((i) => (
             <button
               key={i}
               disabled={i >= v.active}
+              {...lane(i)}
               aria-pressed={v.lane === i}
               aria-label={'线程编号 ' + i}
               className={r.lanes[i]?.sector === f.sector ? 'peer' : ''}
@@ -71,10 +79,11 @@ export function WarpPanel({ v, update }: PanelProps<'warp'>) {
         <b>覆盖的内存段</b>
         <span>每段 32 B · 每格 4 B</span>
       </div>
-      <div className="sector-list">
+      <div className="sector-list" role="group" aria-label="内存段，方向键移动，回车追踪" onKeyDown={gridKey}>
         {r.sectors.map(({ id, lanes }) => (
           <button
             key={id}
+            {...sector(id)}
             aria-label={'查看内存段 ' + id}
             aria-pressed={id === f.sector}
             onClick={() => update({ lane: lanes[0].id })}

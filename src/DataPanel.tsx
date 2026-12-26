@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import { Download, Upload } from 'lucide-react'
+import { downloadText } from './download'
 import { key, type Progress } from './state'
 import { loadBoard, parseBackup, type Snapshot } from './backup'
 import type { Study } from './advanced/study'
@@ -26,13 +27,12 @@ export function DataPanel({
         board: loadBoard(key + '.board'),
         study,
       }
-      const a = document.createElement('a')
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
-      a.href = url
-      a.download = 'BitLab-学习备份-' + new Date().toISOString().slice(0, 10) + '.json'
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 1500)
-      say('备份包含 8 章主线、5 个进阶实验、复习记录和当前电路。实测记录请另存为 CSV。')
+      downloadText(
+        'BitLab-学习备份-' + new Date().toISOString().slice(0, 10) + '.json',
+        JSON.stringify(data),
+        'application/json',
+      )
+      say('备份包含 8 章主线、5 个进阶实验及对照、复习记录和当前电路。实测记录请另存为 CSV。')
     } catch {
       say('当前浏览器无法读取本地存储，未能生成备份。')
     }

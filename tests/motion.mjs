@@ -1,3 +1,4 @@
+import { frames } from '../src/model.ts'
 import { chromium } from 'playwright-core'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
@@ -21,6 +22,8 @@ try {
   await button(p, '重置实验台').click()
   for (let i = 0; i < 8; i++) {
     await p.locator('.ch').nth(i).click()
+    const stored = () => p.evaluate((id) => JSON.parse(localStorage.getItem('bitlab.course.1'))[id].v, i)
+    const before = await stored()
     await p.locator('.speed').click()
     await p.locator('.speed').click()
     await p.locator('.play').click()
@@ -33,6 +36,17 @@ try {
     await button(p, '重新演示').waitFor()
     await button(p, '关闭演示说明').click()
     assert.equal(await p.locator('.caption').count(), 0)
+    assert.deepEqual(await stored(), before)
+    await p.locator('.ticks button').first().click()
+    await button(p, '采用这一步').click()
+    assert.equal(await p.locator('.caption').count(), 0)
+    assert.deepEqual(await stored(), { ...before, ...frames(i, before)[0].state })
+    await p.locator('.ticks button').last().click()
+    await p
+      .locator('.ch')
+      .nth((i + 1) % 8)
+      .click()
+    assert.deepEqual(await stored(), { ...before, ...frames(i, before)[0].state })
     console.log('PASS animation', i + 1, count, 'steps')
   }
   await button(p, '整机导览').click()

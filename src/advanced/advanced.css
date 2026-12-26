@@ -232,8 +232,8 @@
   min-height: 30px;
   font-size: 14px;
 }
-.ax-choices button:hover,
-.token-line button:hover {
+.ax-choices button:not([aria-pressed='true']):hover,
+.token-line button:not([aria-pressed='true']):hover {
   background: #e8f2ec;
 }
 .ax-choices [aria-pressed='true'],
@@ -267,7 +267,10 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-self: stretch;
+  position: sticky;
+  top: 14px;
+  align-self: start;
+  min-height: min(620px, calc(100vh - 32px));
 }
 .ax-guide .tabs {
   padding-inline: 12px;
@@ -2068,5 +2071,346 @@
     gap: 6px;
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+/* The saved bench is separate from playback. Teaching controls stay reachable on small screens. */
+.ax-quick {
+  display: none;
+}
+.ax-skip {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 5;
+  background: var(--ink);
+  color: #fffdf7;
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+.ax-skip:not(:focus) {
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  padding: 0;
+}
+.ax-lab:focus,
+.ax-guide:focus {
+  outline: none;
+}
+.ax-lab:focus-visible,
+.ax-guide:focus-visible {
+  box-shadow: 0 0 0 2px var(--teal);
+}
+.ax-lab button:focus-visible,
+.ax-guide button:focus-visible {
+  outline: 3px solid #168679;
+  outline-offset: 3px;
+}
+.ax-machine :is(.lane-group, .thread-node, .access-map) button:focus-visible {
+  outline: 3px solid #d38d19;
+  outline-offset: 1px;
+  position: relative;
+  z-index: 1;
+}
+.ax-pin,
+.ax-adopt button,
+.ax-compare-ctl button {
+  font-size: 13px;
+  gap: 6px;
+  font-weight: 600;
+  color: #0a695e;
+  border-radius: 8px;
+}
+.ax-pin {
+  height: 36px;
+  border: 1px solid #aecabc;
+  padding-inline: 12px;
+  background: #edf8ed;
+}
+.ax-pin:hover,
+.ax-compare-ctl button:hover,
+.ax-adopt button:hover {
+  background: #caedde;
+}
+.ax-adopt,
+.ax-adopt > div,
+.ax-compare-ctl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ax-adopt {
+  justify-content: space-between;
+  margin-top: 6px;
+  color: #4b625c;
+  font-size: 12px;
+}
+.ax-adopt button {
+  padding: 5px 7px;
+}
+.ax-adopt > div button:last-child {
+  border: 1px solid #86bfb5;
+  background: #f5faf0;
+}
+.ax-compare {
+  border: 1px solid #aecfc1;
+  background: #fafff8;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.ax-both {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: #c3d6cc;
+}
+.ax-both > div {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  background: #f4f1e8;
+  padding: 12px 14px;
+}
+.ax-both > div + div {
+  background: #e0f3e9;
+}
+.ax-both b {
+  color: #506266;
+  font-size: 12px;
+  margin-right: 7px;
+}
+.ax-both strong {
+  font: 700 15px/1.45 var(--mono);
+  overflow-wrap: anywhere;
+}
+.ax-both > div + div strong {
+  color: #006556;
+}
+.ax-both small {
+  grid-column: 1/-1;
+  font-size: 12px;
+  color: #425d5a;
+  line-height: 1.5;
+}
+.ax-compare p {
+  font-size: 13px;
+  color: #274e49;
+  margin: 9px 14px 3px;
+}
+.ax-compare-ctl {
+  margin-inline: 8px;
+  padding-bottom: 3px;
+}
+.ax-compare-ctl button {
+  padding: 6px 8px;
+}
+.ax-compare-ctl button:last-child {
+  margin-left: auto;
+  color: #5b6c68;
+}
+@media (max-width: 1120px) {
+  .ax-both > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 10px;
+  }
+  .ax-both strong {
+    font-size: 14px;
+  }
+  .ax-pin {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 900px) {
+  .ax-guide {
+    min-height: auto;
+    position: relative;
+    top: auto;
+  }
+  .ax-layout {
+    --jump-margin: 116px;
+  }
+  .ax-guide,
+  .ax-lab {
+    scroll-margin-top: var(--jump-margin);
+  }
+  .ax-quick {
+    display: block;
+    position: sticky;
+    top: 4px;
+    z-index: 10;
+    background: #fffdf8;
+    border-radius: 12px;
+    border: 1px solid #cecdbf;
+    box-shadow: 0 4px 8px #53473610;
+    margin-block: -4px;
+  }
+  .ax-quick nav {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr 1fr 1fr;
+    padding: 4px;
+    gap: 3px;
+    min-height: 44px;
+  }
+  .ax-quick nav button {
+    border-radius: 8px;
+    gap: 5px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .ax-quick nav button:first-child {
+    color: #f8fffa;
+    background: var(--ink);
+  }
+  .ax-quick [aria-pressed='true'] {
+    background: var(--mint);
+    color: #086557;
+  }
+  .ax-quick .ax-goal {
+    padding: 6px 9px 9px;
+    white-space: normal;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    width: 100%;
+    justify-content: flex-start;
+    border-top: 1px solid var(--line);
+  }
+  .ax-goal b,
+  .ax-goal svg {
+    flex: none;
+    color: #0e675d;
+  }
+  .ax-goal svg {
+    margin-left: auto;
+  }
+  .ax-layout:not(:has(.ax-goal)) {
+    --jump-margin: 62px;
+  }
+  .ax-both > div {
+    display: grid;
+    gap: 5px;
+  }
+}
+@media (max-width: 570px) {
+  .ax-head .ax-main-word {
+    display: none;
+  }
+  .ax-pin {
+    font-size: 12px;
+    height: 31px;
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .ax-both > div {
+    display: flex;
+    gap: 4px;
+  }
+  .ax-compare-ctl {
+    gap: 3px;
+    margin-inline: 4px;
+  }
+  .ax-compare-ctl button {
+    padding: 8px 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .ax-compare p {
+    font-size: 12px;
+    margin: 8px 10px 2px;
+  }
+  .ax-quick nav button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .ax-quick .ax-goal {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .ax-adopt button {
+    font-size: 12px;
+  }
+  .ax-adopt > div {
+    margin-left: auto;
+  }
+  .ax-both strong {
+    font-size: 13px;
+  }
+  .ax-both small {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 425px) {
+  .matrix-label > span {
+    font-size: 11px;
+  }
+  .ax-compare-ctl button {
+    padding-inline: 4px;
+  }
+  .ax-machine .ax-actions {
+    gap: 6px;
+  }
+  .ax-machine .ax-text {
+    font-size: 12px;
+    padding-inline: 4px;
+    gap: 3px;
+  }
+}
+@media (max-width: 365px) {
+  .ax-head .ax-actions {
+    gap: 3px;
+  }
+  .ax-pin {
+    font-size: 11.5px;
+    padding-inline: 5px;
+    gap: 3px;
+  }
+  .ax-head .link > svg,
+  .ax-compare-ctl button:last-child svg {
+    display: none;
+  }
+  .ax-quick nav button {
+    font-size: 12px;
+  }
+  .ax-both > div {
+    padding: 8px;
+  }
+  .ax-compare-ctl button {
+    font-size: 11.5px;
+  }
+  .ax-compare-ctl {
+    margin-inline: 5px;
+  }
+  .ax-machine .ax-actions {
+    gap: 4px;
+  }
+  .ax-machine .ax-action {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .ax-machine .ax-text {
+    padding-inline: 3px;
+  }
+  .matrix-label > span {
+    max-width: 60%;
+    line-height: 1.45;
+    text-align: right;
+  }
+}
+@media (min-width: 901px) and (max-height: 680px) {
+  .ax-guide {
+    min-height: auto;
+    position: relative;
+    top: auto;
   }
 }

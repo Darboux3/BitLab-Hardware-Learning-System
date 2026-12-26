@@ -1934,3 +1934,13 @@ dialog::backdrop {
   line-height: 1.6;
   font-size: 13px;
 }
+
+.lab-top .caption button.adopt-preview {
+  margin-left: 0;
+  background: #d3f3e3;
+  border: 1px solid #9bceba;
+  color: var(--teal);
+}
+.lab-top .caption button.adopt-preview:hover {
+  background: #b6e7d4;
+}

@@ -1,13 +1,29 @@
-import { ChevronsRight, ArrowDown, ArrowRight, Layers3 } from 'lucide-react'
+import { ChevronsRight, ArrowDown, ArrowRight, Layers3, Play, Pause } from 'lucide-react'
 import { matrix } from './engine'
 import { seq, pad } from '../model'
-import { Action, Choices, KPIs, Message, Previous, Values, type PanelProps } from './widgets'
+import {
+  Action,
+  Choices,
+  gridKey,
+  useGrid,
+  KPIs,
+  Message,
+  Previous,
+  Values,
+  type PanelProps,
+} from './widgets'
 
 export const loopOrders = ['逐行', '逐列', '4×4 分块']
-export function MatrixPanel({ v, update }: PanelProps<'matrix'>) {
+export function MatrixPanel({
+  v,
+  update,
+  auto,
+  sequence,
+}: PanelProps<'matrix'> & { auto: boolean; sequence: () => void }) {
   const r = matrix(v)
   const { last, path, events, slots } = r
   const next = path[v.step]
+  const cell = useGrid(last?.index ?? 0)
   return (
     <>
       <div className="ax-toolbar">
@@ -28,15 +44,21 @@ export function MatrixPanel({ v, update }: PanelProps<'matrix'>) {
         <div className="matrix-half">
           <div className="matrix-label">
             <b>{!v.order ? <ArrowRight /> : <ArrowDown />} A[8][8]</b>
-            <span>点格子跳到这次读</span>
+            <span>点格子或按方向键、回车</span>
           </div>
-          <div className="access-map" aria-label="矩阵元素 1 至 64">
+          <div
+            className="access-map"
+            role="group"
+            aria-label="矩阵元素 1 至 64，方向键移动，回车读取"
+            onKeyDown={gridKey}
+          >
             {seq(64).map((i) => {
               const index = path.indexOf(i),
                 event = events[index]
               return (
                 <button
                   key={i}
+                  {...cell(i)}
                   title={`A[${i >> 3}][${i % 8}]  ·  偏移 ${4 * i} B  ·  第 ${index + 1} 次读`}
                   aria-label={`读取元素 ${i + 1}`}
                   aria-pressed={i === last?.index}
@@ -101,6 +123,10 @@ export function MatrixPanel({ v, update }: PanelProps<'matrix'>) {
           <Action disabled={v.step >= 64} doIt={() => update({ step: v.step + 1 })}>
             读下一个
           </Action>
+          <button className="ax-text" onClick={sequence}>
+            {auto ? <Pause size={14} /> : <Play size={14} />}
+            {auto ? '暂停读取' : '连续读'}
+          </button>
           <button className="ax-text" disabled={v.step === 64} onClick={() => update({ step: 64 })}>
             读完 <ChevronsRight size={15} />
           </button>

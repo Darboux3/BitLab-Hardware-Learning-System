@@ -19,7 +19,7 @@ export async function download(p, name) {
   const file = await result
   return readFile(await file.path(), 'utf8')
 }
-export async function open(run) {
+export async function open(run, options = {}) {
   await mkdir('qa', { recursive: true })
   const browser = await chromium.launch({ channel: process.env.BROWSER || 'chrome' })
   const errors = []
@@ -28,6 +28,7 @@ export async function open(run) {
       viewport: { width: 1366, height: 768 },
       offline: url.startsWith('file:'),
       reducedMotion: 'reduce',
+      ...options,
     })
     p.setDefaultTimeout(4000)
     p.on('pageerror', (e) => errors.push(e.message))
