@@ -38,6 +38,9 @@ export const cases = [
 ]
 export type Plan = (typeof cases)[number]
 export const engines = ['CPU 单线程', 'CPU 多线程', 'GPU 含往返']
+// Cover floating-point arithmetic noise, without turning a real performance gap into a tie.
+export const sameTime = (a: number, b: number) =>
+  a === b || Math.abs(a - b) <= 16 * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b))
 export function evaluatePlan(plan: Plan) {
   const { total, hot, p, cores, cost, kernel, traffic, bw, launch } = plan
   const values = [total, hot, p, cores, cost, kernel, traffic, bw, launch]
@@ -57,8 +60,23 @@ export function evaluatePlan(plan: Plan) {
   const times = [total, multi, graphics]
   const fastest = Math.min(...times),
     winner = times.indexOf(fastest)
-  const limit = (Math.min(total, multi) - rest - kernel - launch) * bw
-  return { rest, multi, hotMulti, transfer, graphics, times, fastest, winner, limit, speed: total / fastest }
+  const winners = times.map((_, i) => i).filter((i) => sameTime(times[i], fastest))
+  const cpu = Math.min(total, multi)
+  const fixedGPU = rest + kernel + launch
+  const limit = sameTime(cpu, fixedGPU) ? 0 : (cpu - fixedGPU) * bw
+  return {
+    rest,
+    multi,
+    hotMulti,
+    transfer,
+    graphics,
+    times,
+    fastest,
+    winner,
+    winners,
+    limit,
+    speed: total / fastest,
+  }
 }
 export function planOK(value: Plan) {
   if (!value || typeof value !== 'object' || typeof value.name !== 'string') return false

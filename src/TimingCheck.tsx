@@ -36,7 +36,17 @@ function score(text: string, plan?: Plan) {
   }
 }
 
-function Results({ r, demo, save }: { r: Analysis; demo: boolean; save: () => void }) {
+function Results({
+  r,
+  demo,
+  save,
+  trace,
+}: {
+  r: Analysis
+  demo: boolean
+  save: () => void
+  trace: () => void
+}) {
   const peak = Math.max(...r.rows.map((x) => Math.max(x.comparison?.predicted ?? 0, x.max)))
   const scale = (n: number) => (100 * n) / peak + '%'
   return (
@@ -106,6 +116,10 @@ function Results({ r, demo, save }: { r: Analysis; demo: boolean; save: () => vo
       <div className="tc-diagnosis">
         <b>下一次测什么</b>
         <p>{r.diagnosis}</p>
+        <button className="link" onClick={trace}>
+          {demo ? '拆解多出的 31 ms' : '导入分阶段记录'}
+          <ArrowRight size={16} />
+        </button>
       </div>
       <details>
         <summary>读懂偏差和波动</summary>
@@ -127,7 +141,17 @@ function Results({ r, demo, save }: { r: Analysis; demo: boolean; save: () => vo
   )
 }
 
-export function TimingCheck({ plan, selected, edit }: { plan: Plan; selected: number; edit: () => void }) {
+export function TimingCheck({
+  plan,
+  selected,
+  edit,
+  trace,
+}: {
+  plan: Plan
+  selected: number
+  edit: () => void
+  trace: (demo: boolean) => void
+}) {
   const [raw, set] = useState('')
   const [demo, example] = useState(false)
   const [compare, tie] = useState(false)
@@ -313,7 +337,7 @@ export function TimingCheck({ plan, selected, edit }: { plan: Plan; selected: nu
       </section>
       <section className="block tc-output">
         {result && ready && !fileError && !reading ? (
-          <Results r={result} demo={demo} save={report} />
+          <Results r={result} demo={demo} save={report} trace={() => trace(demo)} />
         ) : (
           <div className="tc-wait">
             <Art id={7} />

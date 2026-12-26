@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Download, Lightbulb, ArrowRight } from 'lucide-react'
 import { Selector } from './scenes/Labs'
+import { TraceLab } from './TraceLab'
 import { TimingCheck } from './TimingCheck'
 import { downloadText } from './download'
 import { cases, engines, evaluatePlan, planOK, type Plan } from './estimation'
@@ -48,10 +49,22 @@ function results(plan: Plan) {
   }
 }
 const strings = (p: Plan) => Object.fromEntries(Object.entries(p).map(([k, n]) => [k, String(n)]))
-export function Planner({ close, initial }: { close: () => void; initial: 'estimate' | 'measure' }) {
-  const [mode, setMode] = useState(initial)
+type Step = 'estimate' | 'measure' | 'trace'
+export function Planner({
+  close,
+  initial,
+  paused,
+}: {
+  close: () => void
+  initial: 'estimate' | 'measure'
+  paused: boolean
+}) {
+  const [mode, setMode] = useState<Step>(initial)
+  const [traceSource, trace] = useState(0)
+  const [visit, restart] = useState(0)
+  const tracing = mode === 'trace'
   const estimating = mode === 'estimate'
-  const toggle = (to: 'estimate' | 'measure') => {
+  const toggle = (to: Step) => {
     setMode(to)
     window.scrollTo({ top: 0 })
   }
@@ -118,26 +131,43 @@ export function Planner({ close, initial }: { close: () => void; initial: 'estim
           <button aria-pressed={estimating} onClick={() => toggle('estimate')}>
             1　估算方案
           </button>
-          <button aria-pressed={!estimating} onClick={() => toggle('measure')}>
+          <button aria-pressed={mode === 'measure'} onClick={() => toggle('measure')}>
             2　复核计时
+          </button>
+          <button aria-pressed={tracing} onClick={() => toggle('trace')}>
+            3　拆解耗时
           </button>
         </div>
       </div>
       <div className="page-heading">
         <div>
-          <h1>{estimating ? '评估我的程序' : '复核程序计时'}</h1>
+          <h1>{tracing ? '拆解一次运行' : estimating ? '评估我的程序' : '复核程序计时'}</h1>
           <p>
-            {estimating
-              ? '从一段耗时的代码入手，代入自己的计时和估算值，比较三种方案的全程用时。'
-              : '用同一份任务的多轮计时，检查预计耗时与实际表现相差多少。'}
+            {tracing
+              ? '横着看每个线程先后做了什么，竖着看同一刻有哪些工作在重叠。'
+              : estimating
+                ? '从一段耗时的代码入手，代入自己的计时和估算值，比较三种方案的全程用时。'
+                : '用同一份任务的多轮计时，检查预计耗时与实际表现相差多少。'}
           </p>
         </div>
         {estimating && (
           <Selector label="载入示例" list={cases.map((c) => c.name)} value={selected} on={reset} />
         )}
       </div>
-      <div hidden={estimating}>
-        <TimingCheck plan={plan} selected={selected} edit={() => toggle('estimate')} />
+      <div hidden={mode !== 'measure'}>
+        <TimingCheck
+          plan={plan}
+          selected={selected}
+          edit={() => toggle('estimate')}
+          trace={(demo) => {
+            trace(demo ? 0 : 2)
+            restart((n) => n + 1)
+            toggle('trace')
+          }}
+        />
+      </div>
+      <div hidden={!tracing}>
+        <TraceLab source={traceSource} change={trace} paused={!tracing || paused} visit={visit} />
       </div>
       {estimating && (
         <div className="plan-grid">
@@ -195,7 +225,7 @@ export function Planner({ close, initial }: { close: () => void; initial: 'estim
                   <div className="row">
                     <Art id={[2, 4, 5][r.winner]} />
                     <strong>
-                      {engines.filter((_, i) => r.times[i] === r.fastest).join(' 与 ')} 最快
+                      {r.winners.map((i) => engines[i]).join(' 与 ')} 最快
                       <br />
                       相对基线 {format(r.speed)}×
                     </strong>

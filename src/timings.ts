@@ -1,4 +1,4 @@
-import { engines, evaluatePlan, type Plan } from './estimation.ts'
+import { engines, evaluatePlan, sameTime, type Plan } from './estimation.ts'
 import { median } from './measure.ts'
 
 export const header = ['single_ms', 'multi_ms', 'gpu_ms']
@@ -86,10 +86,9 @@ export function analyze(data: Measurements, plan?: Plan) {
       actual = median(values)
     const min = Math.min(...values),
       max = Math.max(...values)
+    const diff = predicted === undefined || sameTime(actual, predicted) ? 0 : actual - predicted
     const comparison =
-      predicted === undefined
-        ? undefined
-        : { predicted, diff: actual - predicted, delta: (100 * (actual - predicted)) / predicted }
+      predicted === undefined ? undefined : { predicted, diff, delta: (100 * diff) / predicted }
     return {
       engine,
       name: engines[engine],
@@ -104,9 +103,7 @@ export function analyze(data: Measurements, plan?: Plan) {
   })
   const [best, second] = rows.slice().sort((a, b) => a.actual - b.actual)
   const threshold = Math.min(...rows.map((x) => x.comparison?.predicted ?? Infinity))
-  const expected = rows.filter(
-    (x) => x.comparison && Math.abs(x.comparison.predicted - threshold) < 1e-9 * threshold,
-  )
+  const expected = rows.filter((x) => x.comparison && sameTime(x.comparison.predicted, threshold))
   const warnings: string[] = []
   if (data.rounds < 5) warnings.push('不足 5 轮，建议增加重复次数。')
   if (rows.some((x) => x.actual < 1)) warnings.push('有中位数低于 1 ms，请扩大任务或将多次执行一起计时。')

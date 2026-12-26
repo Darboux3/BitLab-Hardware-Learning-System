@@ -1,5 +1,6 @@
 /**
  * 在项目根目录运行 node examples/measure-program.mjs [计时.csv]
+ * 若要查看一次运行的分段时间，使用 node examples/measure-program.mjs --trace [轨迹.csv]
  * 只依赖 Node.js 内置模块。可选文件名必须是新文件，否则拒绝写入。
  *
  * 任务：对固定灰度图做相同的亮度变换。串行遍历与四段并行遍历使用完全相同的算法。
@@ -43,7 +44,7 @@ function transform(input, output, from, to) {
   return output
 }
 
-export async function pictureExample() {
+export async function pictureExample(trace = false) {
   const n = 1280 * 1024
   const input = new Uint8Array(new SharedArrayBuffer(n))
   const serial = new Uint8Array(n)
@@ -70,6 +71,40 @@ export async function pictureExample() {
       )
       return parallel
     }
+    if (trace) {
+      for (let i = 0; i < 2; i++) {
+        if (!reference.equals(await runMulti())) throw Error('预热校验失败。')
+      }
+      // performance.now() shares the process origin in Node. Check it on each worker.
+      const begin = performance.now()
+      const pending = pool.map((worker) => {
+        const result = once(worker, 'message')
+        worker.postMessage('trace')
+        return result
+      })
+      const sent = performance.now()
+      const intervals = await Promise.all(pending)
+      const end = performance.now()
+      if (!reference.equals(parallel)) throw Error('追踪时结果不一致。')
+      const ms = (n) => (n - begin).toFixed(6)
+      const records = intervals.map(([part], i) => {
+        if (
+          part.origin !== performance.timeOrigin ||
+          part.start < begin ||
+          part.stop > end ||
+          part.stop <= part.start
+        )
+          throw Error('线程时间戳不在本轮范围内。')
+        return ['线程 ' + (i + 1), '图像分块 ' + (i + 1), ms(part.start), ms(part.stop), 'work'].join(',')
+      })
+      return [
+        'lane,stage,start_ms,end_ms,kind',
+        ['主线程', '派发', '0', ms(sent), 'work'].join(','),
+        ['主线程', '等待汇合', ms(sent), ms(end), 'wait'].join(','),
+        ...records,
+        '',
+      ].join('\n')
+    }
     return await measureProgram({ single: () => transform(input, serial, 0, n), multi: runMulti }, (output) =>
       reference.equals(output),
     )
@@ -80,14 +115,26 @@ export async function pictureExample() {
 
 if (!isMainThread && workerData?.input && workerData?.output) {
   const { input, output, from, to } = workerData
-  parentPort.on('message', () => {
+  parentPort.on('message', (mode) => {
+    const trace = mode === 'trace'
+    const start = trace ? performance.now() : 0
     transform(input, output, from, to)
-    parentPort.postMessage('done')
+    parentPort.postMessage(
+      trace ? { start, stop: performance.now(), origin: performance.timeOrigin } : 'done',
+    )
   })
 } else if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const csv = await pictureExample()
-  if (process.argv[2]) {
-    await writeFile(process.argv[2], csv, { flag: 'wx' })
-    console.error('已写入 ' + process.argv[2] + '。请到「本机实测 → 复核程序计时」导入。')
+  const trace = process.argv[2] === '--trace'
+  const file = process.argv[trace ? 3 : 2]
+  const csv = await pictureExample(trace)
+  if (file) {
+    await writeFile(file, csv, { flag: 'wx' })
+    console.error(
+      '已写入 ' +
+        file +
+        '。请到「本机实测 → 复核程序计时' +
+        (trace ? ' → 拆解耗时 → 我的时间线' : '') +
+        '」导入。',
+    )
   } else process.stdout.write(csv)
 }

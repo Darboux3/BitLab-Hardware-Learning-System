@@ -9,7 +9,7 @@
     "build": "npm run check && node scripts/build.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "screenshots": "node scripts/screenshots.mjs",
-    "test:ui": "node tests/ui.mjs && node tests/motion.mjs && node tests/advanced.mjs && node tests/timings.mjs && node tests/interaction.mjs && node tests/pipeline.mjs",
+    "test:ui": "node tests/ui.mjs && node tests/motion.mjs && node tests/advanced.mjs && node tests/timings.mjs && node tests/interaction.mjs && node tests/pipeline.mjs && node tests/trace.mjs",
     "verify": "npm run build && npm test && npm run test:ui",
     "format": "prettier --write src scripts tests examples"
   },

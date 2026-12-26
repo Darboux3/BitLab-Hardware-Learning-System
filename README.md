@@ -125,6 +125,7 @@ BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己�
 2. **比较方案。** 填入可并行比例、有效核数和调度开销，再填 GPU 计算、启动、传输量和带宽。对比三种方案的全程时间，查看 GPU 占优的传输量上限。
 3. **带回项目。** 导出评估与验证清单，交给编程助手，在原有环境里运行。GPU 要等待完成，记录含传输的端到端时间。
 4. **复核计时。** 在「本机实测 → 复核程序计时」粘贴或导入 CSV，先确认输入和输出，再比较中位数、波动与加速比。选择「同时对照估算」即可检查偏差并导出报告。
+5. **拆解耗时。** 在时间线里检查一轮运行。选中等待区间，查看这段时间还有哪些线程或设备在工作。
 
 <details>
 <summary><strong>看一个估算示例</strong>　多传多少数据，GPU 就会失去优势？</summary>
@@ -148,7 +149,18 @@ BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己�
 
 </details>
 
-表头为 `single_ms,multi_ms,gpu_ms`。至少 3 轮，建议 5 轮以上，未测的对照方案可整列留空。导入内容仅在评估页内存里处理。内置实测的 CSV 描述各自的任务，不能与另一段程序的时间混用。
+<details>
+<summary><strong>读一次时间线</strong>　CPU 等了 51 ms，为什么全程不用再加 51 ms？</summary>
+
+从教学计时点「拆解多出的 31 ms」，看看一种与第 3 轮数据相符的情形。CPU 等待时，GPU 方案正在上传、计算和读回。这些时间已经落在同一段里。点击「计算用时减半」，再试「恢复预计传输」，看看哪个变化对全程影响更大。
+
+![GPU 的一次教学运行。等待设备的 51 ms 与 18 ms 上传、10 ms 计算和 23 ms 读回重叠，全程为 72 ms。](./docs/images/trace.png)
+
+换到「CPU 分工」，单独缩短不同线程的任务，观察最晚完成的分块。也可以运行 `node examples/measure-program.mjs --trace trace.csv`，到「拆解耗时 → 我的时间线」导入本机四个线程的处理记录。详见[采样与读图练习](./docs/measurement.md)。
+
+</details>
+
+多轮计时表的表头为 `single_ms,multi_ms,gpu_ms`。至少 3 轮，建议 5 轮以上，未测的对照方案可整列留空。导入内容仅在评估页内存里处理。内置实测的 CSV 描述各自的任务，不能与另一段程序的时间混用。
 
 ## 使用与备份
 
@@ -173,7 +185,7 @@ BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己�
 
 ## 开发指南
 
-[课程设计与下一阶段计划](./docs/roadmap.md) · [四轮核验与改进记录](./docs/iterations.md) · [程序计时指南](./docs/measurement.md)
+[课程设计与下一阶段计划](./docs/roadmap.md) · [五轮核验与改进记录](./docs/iterations.md) · [程序计时指南](./docs/measurement.md)
 
 <details>
 <summary><strong>从源码运行与验证</strong>　Node.js 24 · npm · React · TypeScript</summary>
@@ -192,7 +204,7 @@ npm.cmd run dev
 | `npm.cmd run test:ui` | 用已安装的 Chrome 验证学习流程、工坊、实测、导出、触控和动画 |
 | `npm.cmd run verify` | 依次执行构建、单元测试和界面测试 |
 | `node tests/portable.mjs` | 用 Edge 在断网环境验证独立副本，生成课堂预览图 |
-| `npm.cmd run screenshots` | 使用构建出的离线版更新 README 内的五张功能截图 |
+| `npm.cmd run screenshots` | 使用构建出的离线版更新 README 内的六张功能截图 |
 
 可用 `$env:BROWSER='msedge'` 或 `$env:BROWSER='chrome'` 切换测试浏览器。测试使用独立的浏览器上下文。
 
@@ -204,7 +216,7 @@ npm.cmd run dev
 - [课程与题目](./src/course.ts) · [计算模型与分步演示](./src/model.ts) · [整机导览](./src/Tour.tsx)
 - [五站进阶实验](./src/advanced/) · [流水线调度](./src/pipeline.ts) · [复习站](./src/Review.tsx)
 - [实验场景与 SVG 元件](./src/scenes/) · [组合电路求值](./src/circuit.ts)
-- [CPU 和内存实测](./src/measure.ts) · [WebGPU 实测](./src/gpuTrial.ts) · [程序评估模型](./src/estimation.ts) · [计时复核](./src/timings.ts)
+- [CPU 和内存实测](./src/measure.ts) · [WebGPU 实测](./src/gpuTrial.ts) · [程序评估模型](./src/estimation.ts) · [计时复核](./src/timings.ts) · [时间线统计](./src/trace.ts)
 
 离线文件内含 React、React DOM、Scheduler 和 Lucide React 的许可声明。
 

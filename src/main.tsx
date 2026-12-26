@@ -332,7 +332,7 @@ function App() {
             <Handbook pipeline={pipeline} advanced={advanced} initial={id} go={go} tour={tourStart} />
           )
         ) : planning ? (
-          <Planner initial={planning} close={() => goPage(3)} />
+          <Planner paused={!!modal} initial={planning} close={() => goPage(3)} />
         ) : (
           <Bench
             planner={planner}
