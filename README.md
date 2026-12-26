@@ -203,8 +203,8 @@ npm.cmd run dev
 | `npm.cmd test` | 检查计算模型、真值表、电路求值和备份校验 |
 | `npm.cmd run test:ui` | 用已安装的 Chrome 验证学习流程、工坊、实测、导出、触控和动画 |
 | `npm.cmd run verify` | 依次执行构建、单元测试和界面测试 |
-| `node tests/portable.mjs` | 用 Edge 在断网环境验证独立副本，生成课堂预览图 |
-| `npm.cmd run screenshots` | 使用构建出的离线版更新 README 内的六张功能截图 |
+| `node tests/portable.mjs` | 用 Edge 断网验证独立副本，验收图写入 `qa/` |
+| `npm.cmd run screenshots` | 使用构建出的离线版更新正式课堂预览和六张功能截图 |
 
 可用 `$env:BROWSER='msedge'` 或 `$env:BROWSER='chrome'` 切换测试浏览器。测试使用独立的浏览器上下文。
 

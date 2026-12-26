@@ -38,6 +38,11 @@ try {
     })
   }
   await page.goto(pathToFileURL('硬件实验室.html').href)
+  await page.locator('.lab').waitFor()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: '课堂预览.png', animations: 'disabled' })
+  await page.setViewportSize({ width: 1344, height: 960 })
   await click('电路工坊')
   await click('半加器')
   await page.locator('.matrix button').last().click()

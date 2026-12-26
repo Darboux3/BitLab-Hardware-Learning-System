@@ -17,7 +17,7 @@ try {
   })
   await p.goto(pathToFileURL(dest).href)
   await p.locator('.lab').waitFor({ timeout: 5000 })
-  await p.screenshot({ path: '课堂预览.png', animations: 'disabled' })
+  await p.screenshot({ path: 'qa/portable-preview.png', animations: 'disabled' })
   await p.getByRole('button', { name: '开关 A', exact: true }).click()
   assert.equal(await p.locator('.marked span').last().innerText(), '0')
   await p.getByRole('button', { name: '电路工坊', exact: true }).click()
