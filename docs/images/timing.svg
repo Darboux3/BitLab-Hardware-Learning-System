@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="330" viewBox="0 0 1280 330" role="img" aria-labelledby="title description">
+  <title id="title">同一张照片的两条处理路径</title>
+  <desc id="description">单位为毫秒。读取和解码 11，编码和保存 11。CPU 滤镜 18，总计 40。独立 GPU 传入 4、启动 0.6、计算 2、传回 4，总计 32.6，缩短 7.4 毫秒。</desc>
+  <defs>
+    <style>
+      text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#173448;font-weight:600}
+      .key{font-size:24px}
+      .bar text{font-size:24px;text-anchor:middle}
+      .bar .light{fill:#fffdf4}
+      .total{font-family:Consolas,"Liberation Mono",monospace;font-weight:700;font-size:39px;text-anchor:end}
+      .device{font-weight:800;font-size:30px}
+    </style>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.25" fill="#a58348" opacity=".16"/>
+    </pattern>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <rect width="10" height="10" fill="#d8f0df"/>
+      <path d="M0 0v10" stroke="#67ae9a" stroke-width="3" opacity=".56"/>
+    </pattern>
+    <clipPath id="cpu">
+      <rect x="220" y="97" width="800" height="59" rx="11"/>
+    </clipPath>
+    <clipPath id="gpu">
+      <rect x="220" y="192" width="652" height="59" rx="11"/>
+    </clipPath>
+  </defs>
+  <rect x="1" y="1" width="1278" height="328" rx="22" fill="#faf6ea" stroke="#d9d0b9" stroke-width="2"/>
+  <rect width="1280" height="330" rx="22" fill="url(#dots)"/>
+  <g fill="none" stroke="#c5b698" stroke-width="1.6" opacity=".72">
+    <path d="M0 286h53l26 26h51l17 17M0 300h46l26 26h33M1280 12h-27l-22 22h-84l-21 21h-39M1280 26h-21l-22 22h-45"/>
+    <circle cx="1082" cy="55" r="4"/>
+    <circle cx="1188" cy="48" r="4"/>
+  </g>
+  <text x="42" y="58" font-size="28" font-weight="bold">全程耗时（ms）</text>
+  <g class="key">
+    <rect x="334" y="36" width="21" height="21" rx="5" fill="#dbe6ea"/>
+    <text x="366" y="55">读写与编解码</text>
+    <rect x="538" y="36" width="21" height="21" rx="5" fill="#128171"/>
+    <text x="570" y="55">滤镜计算</text>
+    <rect x="717" y="36" width="21" height="21" rx="5" fill="#ffbd55"/>
+    <text x="749" y="55">数据传输</text>
+    <rect x="896" y="36" width="21" height="21" rx="5" fill="#7f71b9"/>
+    <text x="928" y="55">启动</text>
+  </g>
+  <g transform="translate(34 89)" fill="none" stroke="#213344" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="41" cy="57" rx="29" ry="7.5" stroke="none" fill="#835623" opacity=".12"/>
+    <path d="M11 40v7m35 7v-7" stroke-width="3"/>
+    <path d="M16 42v7m30 3v-7" stroke-width="3"/>
+    <path d="M21 44v7m25 -1v-7" stroke-width="3"/>
+    <path d="M26 46v7m20 -5v-7" stroke-width="3"/>
+    <path d="M31 48v7m15 -9v-7" stroke-width="3"/>
+    <path d="M36 50v7m10 -13v-7" stroke-width="3"/>
+    <path d="M41 52v7m5 -17v-7" stroke-width="3"/>
+    <path d="M7 32v8l37 15 29-17v-8" fill="#536686"/>
+    <path d="M7 32l37 15 29-17-36-13Z" fill="#99b5d4"/>
+    <path d="M16 30v-6L37 12 64 23v6L44 42Z" fill="#30475c"/>
+    <path d="M16 24l21-12 27 11-20 12Z" fill="#edf1ef"/>
+    <text transform="matrix(.94 .37 -.72 .45 24 23)" fill="#20324a" font-weight="900" font-size="15" stroke-width=".6">CPU</text>
+  </g>
+  <g transform="translate(34 185)" fill="none" stroke="#213344" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="41" cy="57" rx="29" ry="7.5" stroke="none" fill="#835623" opacity=".12"/>
+    <g transform="matrix(1 -.29 0 1 1 8)">
+      <path d="M9 25h61v29H9zM5 20h5v39" fill="#389e85"/>
+      <rect x="14" y="19" width="59" height="31" fill="#345165" rx="3"/>
+      <path d="M24 54h30v4H24z" fill="#f8b83c"/>
+      <g transform="translate(29 34)">
+        <circle r="12" fill="#1b3341"/>
+        <path transform="rotate(0)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(60)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(120)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(180)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(240)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(300)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <circle r="3" fill="#ffcd57"/>
+      </g>
+      <g transform="translate(57 34)">
+        <circle r="12" fill="#1b3341"/>
+        <path transform="rotate(0)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(60)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(120)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(180)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(240)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <path transform="rotate(300)" d="M0 0Q-5-6-1-9Q4-7 0 0" stroke-width=".6" fill="#b1edcf"/>
+        <circle r="3" fill="#ffcd57"/>
+      </g>
+    </g>
+  </g>
+  <text class="device" x="126" y="137">CPU</text>
+  <text class="device" x="126" y="232">GPU</text>
+  <g class="bar">
+    <g clip-path="url(#cpu)">
+      <rect x="220" y="97" width="800" height="59" fill="#dbe6ea"/>
+      <rect x="440" y="97" width="360" height="59" fill="#128171"/>
+    </g>
+    <text x="330" y="135">读取 + 解码 11</text>
+    <text class="light" x="620" y="135">滤镜 18</text>
+    <text x="910" y="135">编码 + 保存 11</text>
+    <g clip-path="url(#gpu)">
+      <rect x="220" y="192" width="652" height="59" fill="#dbe6ea"/>
+      <rect x="440" y="192" width="212" height="59" fill="#ffbd55"/>
+      <rect x="520" y="192" width="12" height="59" fill="#7f71b9"/>
+      <rect x="532" y="192" width="40" height="59" fill="#128171"/>
+    </g>
+    <text x="330" y="230">读取 + 解码 11</text>
+    <text x="480" y="230">4</text>
+    <text class="light" x="552" y="230">2</text>
+    <text x="612" y="230">4</text>
+    <text x="762" y="230">编码 + 保存 11</text>
+    <rect x="878" y="192" width="142" height="59" fill="url(#hatch)" rx="10"/>
+    <text x="949" y="230" style="fill:#11594e">省 7.4</text>
+  </g>
+  <path d="M526 253v18l-23 20h-24" fill="none" stroke="#7f71b9" stroke-width="2.5"/>
+  <circle cx="526" cy="251" r="4.5" fill="#7f71b9"/>
+  <text x="470" y="299" font-size="23" text-anchor="end" style="fill:#645296">启动 0.6</text>
+  <text class="total" x="1230" y="139">40 ms</text>
+  <text class="total" x="1230" y="234" style="fill:#0a7568">32.6 ms</text>
+</svg>

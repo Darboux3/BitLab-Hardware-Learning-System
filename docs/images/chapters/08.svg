@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="76" viewBox="-2 -3 84 76" role="img" aria-labelledby="title">
+  <title id="title">08 · 性能实战</title>
+  <rect x="-2" y="-3" width="84" height="76" rx="15" fill="#e6eff6"/>
+  <g fill="none" stroke="#213344" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="41" cy="57" rx="29" ry="7.5" stroke="none" fill="#835623" opacity=".12"/>
+    <path d="M14 13h49v35H14z" fill="#8dccd2"/>
+    <rect x="10" y="16" width="50" height="35" rx="4" fill="#385063"/>
+    <path d="M15 21h40v24H15z" fill="#f8f2d8"/>
+    <path d="M19 37h8l5-10 5 13 4-8h10" stroke="#198271" stroke-width="2.8"/>
+    <path d="M31 51l-3 7H20h30-8l-3-7" fill="#a4b8c2"/>
+    <path d="M59 48l10 10" stroke-width="7"/>
+    <path d="M59 48l10 10" stroke="#fc9949" stroke-width="3.4"/>
+    <circle cx="53" cy="42" r="11" fill="#ffbc41"/>
+    <circle cx="53" cy="42" r="7" fill="#f8f8e8"/>
+  </g>
+</svg>

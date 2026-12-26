@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="76" viewBox="-2 -3 84 76" role="img" aria-labelledby="title">
+  <title id="title">04 · 内存与缓存</title>
+  <rect x="-2" y="-3" width="84" height="76" rx="15" fill="#e5f5ed"/>
+  <g fill="none" stroke="#213344" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="41" cy="57" rx="29" ry="7.5" stroke="none" fill="#835623" opacity=".12"/>
+    <g transform="matrix(1 -.36 0 1 0 9)">
+      <path d="M9 27l3-3h57l3 3v24l-3 3H12l-3-3Z" fill="#3e8976"/>
+      <rect x="9" y="27" width="59" height="27" rx="2" fill="#63c593"/>
+      <rect x="14" y="31" width="9" height="14" rx="1.5" fill="#25394b"/>
+      <rect x="27" y="31" width="9" height="14" rx="1.5" fill="#25394b"/>
+      <rect x="40" y="31" width="9" height="14" rx="1.5" fill="#25394b"/>
+      <rect x="53" y="31" width="9" height="14" rx="1.5" fill="#25394b"/>
+      <path d="M13 49h51v5H13z" fill="#ffc257"/>
+      <path d="M18 50v3" stroke-width="1.2"/>
+      <path d="M23 50v3" stroke-width="1.2"/>
+      <path d="M28 50v3" stroke-width="1.2"/>
+      <path d="M33 50v3" stroke-width="1.2"/>
+      <path d="M38 50v3" stroke-width="1.2"/>
+      <path d="M43 50v3" stroke-width="1.2"/>
+      <path d="M48 50v3" stroke-width="1.2"/>
+      <path d="M53 50v3" stroke-width="1.2"/>
+      <path d="M58 50v3" stroke-width="1.2"/>
+    </g>
+  </g>
+</svg>

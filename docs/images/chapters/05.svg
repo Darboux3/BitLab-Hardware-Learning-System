@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="76" viewBox="-2 -3 84 76" role="img" aria-labelledby="title">
+  <title id="title">05 · 多核与线程</title>
+  <rect x="-2" y="-3" width="84" height="76" rx="15" fill="#f0edfb"/>
+  <g fill="none" stroke="#213344" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="41" cy="57" rx="29" ry="7.5" stroke="none" fill="#835623" opacity=".12"/>
+    <path d="M10 35v9l34 15 28-17v-9" fill="#504879"/>
+    <path d="M10 35l33 15 29-17-34-13Z" fill="#9388d3"/>
+    <g transform="translate(26 19)">
+      <path d="M0 0v7l14 6 11-7v-7" fill="#655799"/>
+      <path d="M0 0l14 6 11-7-14-6Z" fill="#cbc2ff"/>
+    </g>
+    <g transform="translate(43 26)">
+      <path d="M0 0v7l14 6 11-7v-7" fill="#655799"/>
+      <path d="M0 0l14 6 11-7-14-6Z" fill="#ffd776"/>
+    </g>
+    <g transform="translate(14 28)">
+      <path d="M0 0v7l14 6 11-7v-7" fill="#655799"/>
+      <path d="M0 0l14 6 11-7-14-6Z" fill="#cbc2ff"/>
+    </g>
+    <g transform="translate(30 35)">
+      <path d="M0 0v7l14 6 11-7v-7" fill="#655799"/>
+      <path d="M0 0l14 6 11-7-14-6Z" fill="#cbc2ff"/>
+    </g>
+  </g>
+</svg>

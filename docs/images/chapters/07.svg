@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="76" viewBox="-2 -3 84 76" role="img" aria-labelledby="title">
+  <title id="title">07 · 性能瓶颈</title>
+  <rect x="-2" y="-3" width="84" height="76" rx="15" fill="#fcf0df"/>
+  <g fill="none" stroke="#213344" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="41" cy="57" rx="29" ry="7.5" stroke="none" fill="#835623" opacity=".12"/>
+    <path d="M11 48l28 12 32-15-27-11Z" fill="#9cacc0"/>
+    <g transform="translate(19 48)">
+      <rect x="0" y="-22" width="11" height="22" fill="#69caa9"/>
+      <path d="M0 -22l6-4h11l-6 4Z" fill="#fff0c5"/>
+      <path d="M11 0l6-4v-22l-6 4Z" fill="#b67448"/>
+    </g>
+    <g transform="translate(34 44.25)">
+      <rect x="0" y="-32" width="11" height="32" fill="#ff9956"/>
+      <path d="M0 -32l6-4h11l-6 4Z" fill="#fff0c5"/>
+      <path d="M11 0l6-4v-32l-6 4Z" fill="#b67448"/>
+    </g>
+    <g transform="translate(49 40.5)">
+      <rect x="0" y="-34" width="11" height="34" fill="#ffcb50"/>
+      <path d="M0 -34l6-4h11l-6 4Z" fill="#fff0c5"/>
+      <path d="M11 0l6-4v-34l-6 4Z" fill="#b67448"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="76" viewBox="-2 -3 84 76" role="img" aria-labelledby="title">
+  <title id="title">01 · 逻辑门</title>
+  <rect x="-2" y="-3" width="84" height="76" rx="15" fill="#f7edd5"/>
+  <g fill="none" stroke="#213344" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="41" cy="57" rx="29" ry="7.5" stroke="none" fill="#835623" opacity=".12"/>
+    <path d="M9 42v6l38 13 25-15v-6" fill="#257069"/>
+    <path d="M9 42l25-15 38 13-25 15Z" fill="#51b5a2"/>
+    <path d="M22 41v-6l13-8 19 6v8l-13 8z" fill="#182838"/>
+    <path d="M22 35l13-8 19 6-13 9Z" fill="#3f4c5c"/>
+    <path d="M26 33v-7l12-5 11 4v8l-9 5Z" fill="#ffb133"/>
+    <path d="M26 26l11-6 12 5-11 6Z" fill="#ffe09b"/>
+    <path d="M30 27l8-4m-4 6 8-5M56 38v-9m6 7v-9"/>
+    <ellipse cx="59" cy="27" rx="8" ry="3.9" fill="#ff672d"/>
+    <path d="M53 26v-7a6 6 0 0 1 12 0v7q-6 4-12 0" fill="#ff7846"/>
+    <path d="M56 21v-3" stroke="white"/>
+    <path d="M59 8V4m-10 9-3-3m23 3 3-3" stroke="#ed9026" stroke-width="2.5"/>
+  </g>
+</svg>

@@ -1,0 +1,656 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="410" viewBox="0 0 1280 410" role="img" aria-labelledby="title desc">
+  <title id="title">BitLab 硬件实验室</title>
+  <desc id="desc">从逻辑门到 GPU 的交互课程。一块与门实验板上，两个输入开关均已开启，输出灯亮起。</desc>
+  <defs>
+    <linearGradient id="night" x1=".05" y1=".1" x2=".95" y2=".9">
+      <stop stop-color="#10283b"/>
+      <stop offset=".55" stop-color="#153346"/>
+      <stop offset="1" stop-color="#0b2637"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#259987" stop-opacity=".51"/>
+      <stop offset="1" stop-color="#078275" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="72" height="36" patternUnits="userSpaceOnUse">
+      <path d="M0 18L36 0L72 18 36 36Z" fill="none" stroke="#6cd7bd" stroke-width=".85" opacity=".2"/>
+      <circle cx="36" r="1.5" fill="#89d7c7" opacity=".38"/>
+    </pattern>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#a3d5c6" opacity=".14"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop offset=".28" stop-color="white" stop-opacity="0"/>
+      <stop offset=".77" stop-color="white"/>
+    </linearGradient>
+    <mask id="gridFade">
+      <rect width="1280" height="410" fill="url(#fade)"/>
+    </mask>
+    <clipPath id="clip">
+      <rect width="1280" height="410" rx="26"/>
+    </clipPath>
+    <style>
+      text {font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+      .silk text,.silk {font-family:Consolas,monospace}
+      .eyes {transform-box:fill-box;transform-origin:center}
+      @media(prefers-reduced-motion:no-preference){
+      .current{animation:flow 1.4s linear infinite}
+      .eyes{animation:blink 5s ease-in-out infinite}
+      .halo,.ray{animation:glow 2.6s ease-in-out infinite}
+      .pip{animation:shine 4s ease-in-out infinite}
+      }
+      @keyframes blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+      @keyframes flow{to{stroke-dashoffset:-45}}
+      @keyframes glow{50%{opacity:.4}}
+      @keyframes shine{0%,95%,100%{stroke-dashoffset:0}55%,80%{stroke-dashoffset:-240}}
+    </style>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1280" height="410" fill="url(#night)"/>
+    <rect width="1280" height="410" fill="url(#dots)"/>
+    <ellipse cx="970" cy="222" rx="512" ry="312" fill="url(#light)"/>
+    <rect width="1280" height="410" fill="url(#grid)" mask="url(#gridFade)"/>
+    <g stroke="#69c6b1" fill="none" stroke-width="1.8" opacity=".43">
+      <path d="M-2 60H75l32-32h286L432-11 M-2 46h70l31-31h230M259 423l44-44h150l28-28h131l63-63h91M395 421l24-24h44l29-29h149l22-22h63"/>
+      <path d="M530-2v24l42 42h120l59 59h110M556-4v20l31 31h125l45 45h160M1278 33h-107l-33 33h-98l-39 39h-44M1285 55h-106l-29 29h-95l-59 59M1283 310h-76l-28 28h-69l-63 63v20M1288 332h-70l-22 22h-76l-45 45v20"/>
+      <circle cx="329" cy="15" r="4"/>
+      <circle cx="612" cy="351" r="5"/>
+      <circle cx="1196" cy="354" r="4"/>
+      <circle cx="453" cy="379" r="5"/>
+      <circle cx="1171" cy="33" r="4"/>
+      <circle cx="572" cy="64" r="4"/>
+    </g>
+    <g fill="none" stroke="#68dfbf" opacity=".9" stroke-width="2.4" stroke-linecap="round">
+      <path class="pip" d="M530-2v24l42 42h120l59 59h110" stroke-dasharray="15 450"/>
+      <path class="pip" d="M1283 310h-76l-28 28h-69l-63 63v20" stroke-dasharray="12 450"/>
+    </g>
+    <g fill="#ffe09a">
+      <circle cx="1171" cy="33" r="3.2"/>
+      <circle cx="453" cy="379" r="3.2"/>
+    </g>
+    <g transform="translate(548 -3) scale(.86)">
+      <defs>
+        <linearGradient id="blpcb" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#388e86"/>
+          <stop offset=".56" stop-color="#216b70"/>
+          <stop offset="1" stop-color="#1d5364"/>
+        </linearGradient>
+        <linearGradient id="bledge" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#164653"/>
+          <stop offset=".56" stop-color="#143647"/>
+          <stop offset="1" stop-color="#10283b"/>
+        </linearGradient>
+        <linearGradient id="blcase" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#445667"/>
+          <stop offset=".56" stop-color="#2a3b4c"/>
+          <stop offset="1" stop-color="#192638"/>
+        </linearGradient>
+        <linearGradient id="blchip" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#38495a"/>
+          <stop offset=".56" stop-color="#27384a"/>
+          <stop offset="1" stop-color="#162339"/>
+        </linearGradient>
+        <linearGradient id="blcream" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#fffdf1"/>
+          <stop offset=".56" stop-color="#fff5db"/>
+          <stop offset="1" stop-color="#dcc098"/>
+        </linearGradient>
+        <linearGradient id="blslot" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#121c29"/>
+          <stop offset=".56" stop-color="#2c3d50"/>
+          <stop offset="1" stop-color="#405469"/>
+        </linearGradient>
+        <linearGradient id="blmetal" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#e1ece9"/>
+          <stop offset=".56" stop-color="#a0b9c0"/>
+          <stop offset="1" stop-color="#567182"/>
+        </linearGradient>
+        <linearGradient id="blbrass" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#fff0a6"/>
+          <stop offset=".56" stop-color="#ffc258"/>
+          <stop offset="1" stop-color="#a66827"/>
+        </linearGradient>
+        <linearGradient id="blbutton" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#ffc85b"/>
+          <stop offset=".56" stop-color="#ffb231"/>
+          <stop offset="1" stop-color="#dd7226"/>
+        </linearGradient>
+        <linearGradient id="blbulb" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#ffb16f"/>
+          <stop offset=".56" stop-color="#fc5937"/>
+          <stop offset="1" stop-color="#b92927"/>
+        </linearGradient>
+        <linearGradient id="blbulboff" x1="0%" y1="0%" x2="65%" y2="100%">
+          <stop stop-color="#edb597"/>
+          <stop offset=".56" stop-color="#c97c67"/>
+          <stop offset="1" stop-color="#793d43"/>
+        </linearGradient>
+        <radialGradient id="halo">
+          <stop stop-color="#ffae2b" stop-opacity=".94"/>
+          <stop offset=".54" stop-color="#ffad28" stop-opacity=".42"/>
+          <stop offset="1" stop-color="#ff9a32" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="filament" cx=".45" cy=".33">
+          <stop stop-color="white"/>
+          <stop offset=".36" stop-color="#fff6b0"/>
+          <stop offset="1" stop-color="#ffae39"/>
+        </radialGradient>
+        <pattern id="matrix" patternUnits="userSpaceOnUse" width="6" height="6">
+          <circle cx="1.5" cy="1.5" r=".65" fill="#b8ebe2" opacity=".27"/>
+        </pattern>
+        <filter id="blshadow" width="160%" height="190%" x="-30%" y="-40%">
+          <feGaussianBlur stdDeviation="10"/>
+        </filter>
+      </defs>
+      <g transform="matrix(.99 .295 -.67 .58 283 109)" filter="url(#blshadow)">
+        <rect x="1" y="3" width="538" height="298" rx="22" fill="#030e17" opacity=".24"/>
+      </g>
+      <g transform="matrix(.99 .295 -.67 .58 283 94)">
+        <rect x="1" y="6" width="532" height="298" rx="22" fill="#091521" opacity=".15"/>
+      </g>
+      <g stroke="#16283a" stroke-width="3" stroke-linejoin="round">
+        <rect transform="matrix(.99 .295 -.67 .58 283 90)" width="532" height="298" rx="22" stroke-width="3.5" fill="url(#bledge)"/>
+        <rect transform="matrix(.99 .295 -.67 .58 283 85)" width="532" height="298" rx="22" stroke-width="1" fill="url(#bledge)"/>
+        <rect transform="matrix(.99 .295 -.67 .58 283 80)" width="532" height="298" rx="22" stroke-width="1" fill="#bb934f"/>
+        <rect transform="matrix(.99 .295 -.67 .58 283 76)" width="532" height="298" rx="22" stroke-width="1" fill="url(#bledge)"/>
+        <rect transform="matrix(.99 .295 -.67 .58 283 72)" width="532" height="298" rx="22" stroke-width="1" fill="url(#bledge)"/>
+        <rect transform="matrix(.99 .295 -.67 .58 283 71)" width="532" height="298" rx="22" stroke-width="3.5" fill="url(#blpcb)"/>
+      </g>
+      <g transform="matrix(.99 .295 -.67 .58 283 71)" fill="none">
+        <rect x="3" y="3" width="526" height="292" stroke="#8dd4ba" rx="20" stroke-width="1.7"/>
+        <rect x="9" y="9" width="514" height="280" stroke="#a4ecce" opacity=".54" rx="16"/>
+        <rect width="532" height="298" rx="24" fill="url(#matrix)"/>
+        <path d="M16 74H37L54 57H119L151 25H274L289 40H379L406 13H475" stroke="#9bc49c" opacity="0.76" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M9 90H37L58 69H120L155 34H266L284 52H387L411 28H438" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M26 34H91L106 19H142" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M25 139H84L110 113H147L173 87H216" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M12 152H124L154 122H220" stroke="#9bc49c" opacity="0.76" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M14 163H134L146 175H213" stroke="#61b0a1" opacity="0.58" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M29 243H125L147 221H261" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M34 256H143L177 222H269" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M53 275H159L198 236H300L324 260H352" stroke="#9bc49c" opacity="0.76" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M134 285H170L196 259H270" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M214 279H288L307 260" stroke="#61b0a1" opacity="0.58" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M213 172H334L393 231H493L513 251V268" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M310 129H398L421 106H508L517 97" stroke="#9bc49c" opacity="0.76" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M362 80H417L439 58H471L512 18" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M363 93H419L443 69H475L495 49H520" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M349 114H401L430 85H516" stroke="#61b0a1" opacity="0.58" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M515 145V127H484L466 145" stroke="#9bc49c" opacity="0.76" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M516 211H464L444 191H382L342 151" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M351 187L385 221H488L516 193" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M286 160L379 253H482L492 263V286" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M348 238L374 264H455L478 287" stroke="#9bc49c" opacity="0.76" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M341 245L371 275H409L420 286" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M13 195L34 174H74" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M176 14H244L265 35V90" stroke="#61b0a1" opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M219 169H318L384 103H465" stroke="#9bc49c" opacity="0.76" stroke-width="1.6" stroke-linejoin="round"/>
+        <g transform="translate(24 24)">
+          <circle r="15" fill="#184252" stroke="#c6d2b1"/>
+          <circle r="12" stroke="#16283a" stroke-width="1.7" fill="url(#blbrass)"/>
+          <circle r="7.5" fill="#0e2030"/>
+          <path d="M-6 4Q0-3 6 4Q0 10-6 4" fill="#d5c59d"/>
+        </g>
+        <g transform="translate(24 274)">
+          <circle r="15" fill="#184252" stroke="#c6d2b1"/>
+          <circle r="12" stroke="#16283a" stroke-width="1.7" fill="url(#blbrass)"/>
+          <circle r="7.5" fill="#0e2030"/>
+          <path d="M-6 4Q0-3 6 4Q0 10-6 4" fill="#d5c59d"/>
+        </g>
+        <g transform="translate(508 24)">
+          <circle r="15" fill="#184252" stroke="#c6d2b1"/>
+          <circle r="12" stroke="#16283a" stroke-width="1.7" fill="url(#blbrass)"/>
+          <circle r="7.5" fill="#0e2030"/>
+          <path d="M-6 4Q0-3 6 4Q0 10-6 4" fill="#d5c59d"/>
+        </g>
+        <g transform="translate(508 274)">
+          <circle r="15" fill="#184252" stroke="#c6d2b1"/>
+          <circle r="12" stroke="#16283a" stroke-width="1.7" fill="url(#blbrass)"/>
+          <circle r="7.5" fill="#0e2030"/>
+          <path d="M-6 4Q0-3 6 4Q0 10-6 4" fill="#d5c59d"/>
+        </g>
+        <circle cx="142" cy="20" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="438" cy="28" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="514" cy="96" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="494" cy="217" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="142" cy="258" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="198" cy="235" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="379" cy="40" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="413" cy="170" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="84" cy="139" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="270" cy="259" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="413" cy="275" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="502" cy="124" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="172" cy="282" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="332" cy="253" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="121" cy="166" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="170" cy="88" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="175" cy="121" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="68" cy="174" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <circle cx="468" cy="68" r="3.1" stroke="#ecc776" stroke-width="1.6" fill="#183449"/>
+        <g transform="translate(160 15)">
+          <rect x="0" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="10" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="20" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="30" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="40" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="50" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="60" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="70" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="80" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+        </g>
+        <g transform="translate(357 15)">
+          <rect x="0" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="10" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="20" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="30" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="40" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="50" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="60" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="70" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+          <rect x="80" y="0" width="6.4" height="10" rx="2" stroke="#213648" fill="url(#blbrass)"/>
+        </g>
+        <g class="silk" fill="#dcf6dc" font-weight="bold">
+          <text x="46" y="284" font-size="14" letter-spacing="1.2">BITLAB</text>
+          <text x="46" y="267" font-size="11" letter-spacing="1.1">REV · 01</text>
+          <text x="367" y="246" font-size="12">R1</text>
+          <text x="218" y="57" font-size="12">U1</text>
+          <text x="135" y="65" font-size="11">IN 01</text>
+          <text x="132" y="233" font-size="11">IN 02</text>
+          <text x="432" y="219" font-size="13">LED 01</text>
+          <text x="178" y="274" font-size="12">+</text>
+          <path d="M192 268h12v-10h13v10h12v-10h13v10h12" fill="none" stroke="#deffdb" stroke-width="2.5"/>
+        </g>
+      </g>
+      <g transform="translate(558.73 190.59)">
+        <rect transform="matrix(.99 .295 -.67 .58 0 0)" x="-10" y="-7" width="22" height="15" rx="1" fill="#192638"/>
+        <g transform="matrix(.99 .295 -.67 .58 0 -4)" stroke="#183243" stroke-width="1.4">
+          <rect x="-11" y="-8" width="22" height="16" fill="url(#blmetal)" rx="2"/>
+          <rect x="-6" y="-8" width="12" height="16" fill="#344559"/>
+        </g>
+      </g>
+      <g transform="translate(584.47 198.25)">
+        <rect transform="matrix(.99 .295 -.67 .58 0 0)" x="-10" y="-7" width="22" height="15" rx="1" fill="#192638"/>
+        <g transform="matrix(.99 .295 -.67 .58 0 -4)" stroke="#183243" stroke-width="1.4">
+          <rect x="-11" y="-8" width="22" height="16" fill="url(#blmetal)" rx="2"/>
+          <rect x="-6" y="-8" width="12" height="16" fill="#344559"/>
+        </g>
+      </g>
+      <g transform="translate(524.92 346.57)">
+        <rect transform="matrix(.99 .295 -.67 .58 0 0)" x="-10" y="-7" width="22" height="15" rx="1" fill="#192638"/>
+        <g transform="matrix(.99 .295 -.67 .58 0 -4)" stroke="#183243" stroke-width="1.4">
+          <rect x="-11" y="-8" width="22" height="16" fill="url(#blmetal)" rx="2"/>
+          <rect x="-6" y="-8" width="12" height="16" fill="#344559"/>
+        </g>
+      </g>
+      <g transform="translate(551.65 354.54)">
+        <rect transform="matrix(.99 .295 -.67 .58 0 0)" x="-10" y="-7" width="22" height="15" rx="1" fill="#192638"/>
+        <g transform="matrix(.99 .295 -.67 .58 0 -4)" stroke="#183243" stroke-width="1.4">
+          <rect x="-11" y="-8" width="22" height="16" fill="url(#blmetal)" rx="2"/>
+          <rect x="-6" y="-8" width="12" height="16" fill="#344559"/>
+        </g>
+      </g>
+      <g transform="translate(578.38 362.5)">
+        <rect transform="matrix(.99 .295 -.67 .58 0 0)" x="-10" y="-7" width="22" height="15" rx="1" fill="#192638"/>
+        <g transform="matrix(.99 .295 -.67 .58 0 -4)" stroke="#183243" stroke-width="1.4">
+          <rect x="-11" y="-8" width="22" height="16" fill="url(#blmetal)" rx="2"/>
+          <rect x="-6" y="-8" width="12" height="16" fill="#344559"/>
+        </g>
+      </g>
+      <g transform="translate(412.06 158.57)">
+        <rect transform="matrix(.99 .295 -.67 .58 0 0)" x="-10" y="-7" width="22" height="15" rx="1" fill="#192638"/>
+        <g transform="matrix(.99 .295 -.67 .58 0 -4)" stroke="#183243" stroke-width="1.4">
+          <rect x="-11" y="-8" width="22" height="16" fill="url(#blmetal)" rx="2"/>
+          <rect x="-6" y="-8" width="12" height="16" fill="#344559"/>
+        </g>
+      </g>
+      <g transform="translate(296.44 262.12)">
+        <rect transform="matrix(.99 .295 -.67 .58 0 0)" x="-10" y="-7" width="22" height="15" rx="1" fill="#192638"/>
+        <g transform="matrix(.99 .295 -.67 .58 0 -4)" stroke="#183243" stroke-width="1.4">
+          <rect x="-11" y="-8" width="22" height="16" fill="url(#blmetal)" rx="2"/>
+          <rect x="-6" y="-8" width="12" height="16" fill="#344559"/>
+        </g>
+      </g>
+      <g transform="translate(379.98 128.75)">
+        <rect transform="matrix(.99 .295 -.67 .58 0 0)" x="-10" y="-7" width="22" height="15" rx="1" fill="#192638"/>
+        <g transform="matrix(.99 .295 -.67 .58 0 -4)" stroke="#183243" stroke-width="1.4">
+          <rect x="-11" y="-8" width="22" height="16" fill="url(#blmetal)" rx="2"/>
+          <rect x="-6" y="-8" width="12" height="16" fill="#344559"/>
+        </g>
+      </g>
+      <g transform="translate(282.23 182.26)">
+        <rect transform="matrix(.99 .295 -.67 .58 0 0)" x="-10" y="-7" width="22" height="15" rx="1" fill="#192638"/>
+        <g transform="matrix(.99 .295 -.67 .58 0 -4)" stroke="#183243" stroke-width="1.4">
+          <rect x="-11" y="-8" width="22" height="16" fill="url(#blmetal)" rx="2"/>
+          <rect x="-6" y="-8" width="12" height="16" fill="#344559"/>
+        </g>
+      </g>
+      <g transform="matrix(.99 .295 -.67 .58 570.31 291.61)" stroke="#16283a" stroke-width="2">
+        <path d="M0-43V43" stroke-width="6"/>
+        <path d="M0-43V43" stroke="#d6deca" stroke-width="3.3"/>
+        <rect x="-10" y="-25" width="20" height="50" rx="8" fill="#f1d4a0"/>
+        <path d="M-9 -16h18" stroke="#943425" stroke-width="4"/>
+        <path d="M-9 -6h18" stroke="#c64328" stroke-width="4"/>
+        <path d="M-9 4h18" stroke="#6b3733" stroke-width="4"/>
+        <path d="M-9 14h18" stroke="#d49537" stroke-width="4"/>
+      </g>
+      <g transform="translate(466.33 343.15)">
+        <path d="M-9 -16V0Q0 8 9 0V-16Z" stroke="#16283a" stroke-width="2" fill="#2b3852"/>
+        <ellipse cy="-16" rx="9" ry="5" stroke="#16283a" stroke-width="2" fill="#e5e0ca"/>
+        <path d="M-6 -15L6 -17M-1 -20L1 -12" stroke="#70808b" stroke-width="1.6"/>
+      </g>
+      <g transform="translate(488.11 349.64)">
+        <path d="M-9 -16V0Q0 8 9 0V-16Z" stroke="#16283a" stroke-width="2" fill="#2b3852"/>
+        <ellipse cy="-16" rx="9" ry="5" stroke="#16283a" stroke-width="2" fill="#e5e0ca"/>
+        <path d="M-6 -15L6 -17M-1 -20L1 -12" stroke="#70808b" stroke-width="1.6"/>
+      </g>
+      <g transform="translate(719.11 238.38)">
+        <path d="M-9 -16V0Q0 8 9 0V-16Z" stroke="#16283a" stroke-width="2" fill="#2b3852"/>
+        <ellipse cy="-16" rx="9" ry="5" stroke="#16283a" stroke-width="2" fill="#e5e0ca"/>
+        <path d="M-6 -15L6 -17M-1 -20L1 -12" stroke="#70808b" stroke-width="1.6"/>
+      </g>
+      <g transform="translate(356.06 159.82)" stroke="#16283a" stroke-width="1.6">
+        <path d="M-9 -7V0A9 5 0 0 0 9 0V-7Z" fill="#af6735"/>
+        <ellipse cy="-7" rx="9" ry="5" fill="url(#blbrass)"/>
+        <ellipse cy="-7" rx="5" ry="2.8" fill="#56432e"/>
+      </g>
+      <g transform="translate(390.21 183.25)" stroke="#16283a" stroke-width="1.6">
+        <path d="M-9 -7V0A9 5 0 0 0 9 0V-7Z" fill="#af6735"/>
+        <ellipse cy="-7" rx="9" ry="5" fill="url(#blbrass)"/>
+        <ellipse cy="-7" rx="5" ry="2.8" fill="#56432e"/>
+      </g>
+      <g transform="translate(270.97 233.48)" stroke="#16283a" stroke-width="1.6">
+        <path d="M-9 -7V0A9 5 0 0 0 9 0V-7Z" fill="#af6735"/>
+        <ellipse cy="-7" rx="9" ry="5" fill="url(#blbrass)"/>
+        <ellipse cy="-7" rx="5" ry="2.8" fill="#56432e"/>
+      </g>
+      <g transform="translate(329.91 235.45)" stroke="#16283a" stroke-width="1.6">
+        <path d="M-9 -7V0A9 5 0 0 0 9 0V-7Z" fill="#af6735"/>
+        <ellipse cy="-7" rx="9" ry="5" fill="url(#blbrass)"/>
+        <ellipse cy="-7" rx="5" ry="2.8" fill="#56432e"/>
+      </g>
+      <g stroke-linecap="round" fill="none">
+        <path d="M356.06,151.82 C353 67 427 78 390.21,175.25" stroke="#051628" stroke-opacity=".27" stroke-width="13" transform="translate(0 9)"/>
+        <path d="M356.06,151.82 C353 67 427 78 390.21,175.25" stroke="#16283a" stroke-width="12"/>
+        <path d="M356.06,151.82 C353 67 427 78 390.21,175.25" stroke="#ec8f26" stroke-width="8"/>
+        <path d="M356.06,151.82 C353 67 427 78 390.21,175.25" stroke="#ffce60" stroke-width="2.2" transform="translate(0 -2)"/>
+        <path class="current" d="M356.06,151.82 C353 67 427 78 390.21,175.25" stroke="#ffffcf" stroke-width="4.3" stroke-dasharray="4 41"/>
+      </g>
+      <g stroke-linecap="round" fill="none">
+        <path d="M270.97,225.48 C258 147 338 153 329.91,227.45" stroke="#051628" stroke-opacity=".27" stroke-width="13" transform="translate(0 9)"/>
+        <path d="M270.97,225.48 C258 147 338 153 329.91,227.45" stroke="#16283a" stroke-width="12"/>
+        <path d="M270.97,225.48 C258 147 338 153 329.91,227.45" stroke="#3dbb99" stroke-width="8"/>
+        <path d="M270.97,225.48 C258 147 338 153 329.91,227.45" stroke="#87f5cb" stroke-width="2.2" transform="translate(0 -2)"/>
+        <path class="current" d="M270.97,225.48 C258 147 338 153 329.91,227.45" stroke="#ffffcf" stroke-width="4.3" stroke-dasharray="4 41"/>
+      </g>
+      <g transform="translate(554.1 267.17)" stroke="#16283a" stroke-width="1.6">
+        <path d="M-9 -7V0A9 5 0 0 0 9 0V-7Z" fill="#af6735"/>
+        <ellipse cy="-7" rx="9" ry="5" fill="url(#blbrass)"/>
+        <ellipse cy="-7" rx="5" ry="2.8" fill="#56432e"/>
+      </g>
+      <g transform="translate(592.1 274.59)" stroke="#16283a" stroke-width="1.6">
+        <path d="M-9 -7V0A9 5 0 0 0 9 0V-7Z" fill="#af6735"/>
+        <ellipse cy="-7" rx="9" ry="5" fill="url(#blbrass)"/>
+        <ellipse cy="-7" rx="5" ry="2.8" fill="#56432e"/>
+      </g>
+      <g stroke-linecap="round" fill="none">
+        <path d="M554.1,259.17 C544 129 610 160 592.1,266.59" stroke="#051628" stroke-opacity=".27" stroke-width="13" transform="translate(0 9)"/>
+        <path d="M554.1,259.17 C544 129 610 160 592.1,266.59" stroke="#16283a" stroke-width="12"/>
+        <path d="M554.1,259.17 C544 129 610 160 592.1,266.59" stroke="#f26945" stroke-width="8"/>
+        <path d="M554.1,259.17 C544 129 610 160 592.1,266.59" stroke="#ffb977" stroke-width="2.2" transform="translate(0 -2)"/>
+        <path class="current" d="M554.1,259.17 C544 129 610 160 592.1,266.59" stroke="#ffffcf" stroke-width="4.3" stroke-dasharray="4 41"/>
+      </g>
+      <g class="tap switch">
+        <g transform="matrix(.99 .295 -.67 .58 305.92 143.32)">
+          <rect x="-50" y="-51" width="99" height="112" fill="none" stroke="#c6f0d9" stroke-width="1.6" rx="7"/>
+          <rect x="-42" y="-40" width="97" height="105" fill="#0d2639" opacity=".54" rx="11"/>
+        </g>
+        <rect transform="matrix(.99 .295 -.67 .58 305.92 143.32)" x="-43" y="-46" rx="9" width="86" height="96" fill="#24384a" stroke="#16283a" stroke-width="3.5"/>
+        <rect transform="matrix(.99 .295 -.67 .58 305.92 137.32)" x="-43" y="-46" rx="9" width="86" height="96" fill="#24384a" stroke="#16283a" stroke-width="1"/>
+        <rect transform="matrix(.99 .295 -.67 .58 305.92 131.32)" x="-43" y="-46" rx="9" width="86" height="96" fill="#24384a" stroke="#16283a" stroke-width="1"/>
+        <rect transform="matrix(.99 .295 -.67 .58 305.92 126.32)" x="-43" y="-46" rx="9" width="86" height="96" fill="url(#blmetal)" stroke="#16283a" stroke-width="3.5"/>
+        <g transform="matrix(.99 .295 -.67 .58 305.92 125.32)">
+          <rect x="-37" y="-40" rx="6" width="74" height="84" fill="url(#blslot)" stroke="#16283a" stroke-width="3"/>
+          <rect x="-29" y="-32" rx="6" width="58" height="68" fill="#0a1929"/>
+          <path d="M-37-22V-34Q-37-40-32-40H26" stroke="#f5fffb" stroke-width="1.6" fill="none"/>
+        </g>
+        <g class="lever" style="transform: translate(12px, -10px);">
+          <rect transform="matrix(.99 .295 -.67 .58 305.92 124.32)" x="-29" y="-17" rx="6" width="58" height="39" fill="#ba6421" stroke="#16283a" stroke-width="3.2"/>
+          <rect transform="matrix(.99 .295 -.67 .58 305.92 118.32)" x="-29" y="-17" rx="6" width="58" height="39" fill="#ba6421" stroke="#16283a" stroke-width="0.7"/>
+          <rect transform="matrix(.99 .295 -.67 .58 305.92 112.32)" x="-29" y="-17" rx="6" width="58" height="39" fill="#ba6421" stroke="#16283a" stroke-width="0.7"/>
+          <rect transform="matrix(.99 .295 -.67 .58 305.92 106.32)" x="-29" y="-17" rx="6" width="58" height="39" fill="url(#blbutton)" stroke="#16283a" stroke-width="3.2"/>
+          <g transform="matrix(.99 .295 -.67 .58 305.92 106.32)">
+            <path d="M-26 14V-10Q-26-14-21-14H22" stroke="#fffacd" stroke-width="2.3" fill="none"/>
+            <path d="M-9 -8v21" stroke="#a65920" stroke-width="3" stroke-linecap="round"/>
+            <path d="M0 -8v21" stroke="#a65920" stroke-width="3" stroke-linecap="round"/>
+            <path d="M9 -8v21" stroke="#a65920" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g transform="matrix(.99 .295 -.67 .58 242.15 129.56)" class="silk">
+          <text x="0" y="0" text-anchor="middle" font-size="22" font-weight="900" fill="white">A</text>
+        </g>
+      </g>
+      <g class="tap switch">
+        <g transform="matrix(.99 .295 -.67 .58 219.49 218.14)">
+          <rect x="-50" y="-51" width="99" height="112" fill="none" stroke="#c6f0d9" stroke-width="1.6" rx="7"/>
+          <rect x="-42" y="-40" width="97" height="105" fill="#0d2639" opacity=".54" rx="11"/>
+        </g>
+        <rect transform="matrix(.99 .295 -.67 .58 219.49 218.14)" x="-43" y="-46" rx="9" width="86" height="96" fill="#24384a" stroke="#16283a" stroke-width="3.5"/>
+        <rect transform="matrix(.99 .295 -.67 .58 219.49 212.14)" x="-43" y="-46" rx="9" width="86" height="96" fill="#24384a" stroke="#16283a" stroke-width="1"/>
+        <rect transform="matrix(.99 .295 -.67 .58 219.49 206.14)" x="-43" y="-46" rx="9" width="86" height="96" fill="#24384a" stroke="#16283a" stroke-width="1"/>
+        <rect transform="matrix(.99 .295 -.67 .58 219.49 201.14)" x="-43" y="-46" rx="9" width="86" height="96" fill="url(#blmetal)" stroke="#16283a" stroke-width="3.5"/>
+        <g transform="matrix(.99 .295 -.67 .58 219.49 200.14)">
+          <rect x="-37" y="-40" rx="6" width="74" height="84" fill="url(#blslot)" stroke="#16283a" stroke-width="3"/>
+          <rect x="-29" y="-32" rx="6" width="58" height="68" fill="#0a1929"/>
+          <path d="M-37-22V-34Q-37-40-32-40H26" stroke="#f5fffb" stroke-width="1.6" fill="none"/>
+        </g>
+        <g class="lever" style="transform: translate(12px, -10px);">
+          <rect transform="matrix(.99 .295 -.67 .58 219.49 199.14)" x="-29" y="-17" rx="6" width="58" height="39" fill="#ba6421" stroke="#16283a" stroke-width="3.2"/>
+          <rect transform="matrix(.99 .295 -.67 .58 219.49 193.14)" x="-29" y="-17" rx="6" width="58" height="39" fill="#ba6421" stroke="#16283a" stroke-width="0.7"/>
+          <rect transform="matrix(.99 .295 -.67 .58 219.49 187.14)" x="-29" y="-17" rx="6" width="58" height="39" fill="#ba6421" stroke="#16283a" stroke-width="0.7"/>
+          <rect transform="matrix(.99 .295 -.67 .58 219.49 181.14)" x="-29" y="-17" rx="6" width="58" height="39" fill="url(#blbutton)" stroke="#16283a" stroke-width="3.2"/>
+          <g transform="matrix(.99 .295 -.67 .58 219.49 181.14)">
+            <path d="M-26 14V-10Q-26-14-21-14H22" stroke="#fffacd" stroke-width="2.3" fill="none"/>
+            <path d="M-9 -8v21" stroke="#a65920" stroke-width="3" stroke-linecap="round"/>
+            <path d="M0 -8v21" stroke="#a65920" stroke-width="3" stroke-linecap="round"/>
+            <path d="M9 -8v21" stroke="#a65920" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g transform="matrix(.99 .295 -.67 .58 155.72 204.37)" class="silk">
+          <text x="0" y="0" text-anchor="middle" font-size="22" font-weight="900" fill="white">B</text>
+        </g>
+      </g>
+      <g class="tap">
+        <g transform="matrix(.99 .295 -.67 .58 454.11 237.38)">
+          <rect x="-83" y="-81" width="166" height="162" fill="none" stroke="#c9dfcf" stroke-width="2" rx="4"/>
+          <rect x="-70" y="-60" width="163" height="163" fill="#0a2030" opacity=".48" rx="14"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 400.93 173.97)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="430.63,156.82 414.79,152.1 408.85,171.33 396.97,167.79" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="430.63,156.82 414.79,152.1 408.85,171.33 396.97,167.79" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="430.63,155.82 414.79,151.1 408.85,170.33 396.97,166.79" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="430.63,154.82 414.79,150.1 408.85,169.33 396.97,165.79" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 389.21 184.12)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="418.9,166.97 403.06,162.25 397.13,181.48 385.25,177.94" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="418.9,166.97 403.06,162.25 397.13,181.48 385.25,177.94" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="418.9,165.97 403.06,161.25 397.13,180.48 385.25,176.94" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="418.9,164.97 403.06,160.25 397.13,179.48 385.25,175.94" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 377.48 194.27)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="407.18,177.12 391.34,172.4 385.4,191.63 373.52,188.09" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="407.18,177.12 391.34,172.4 385.4,191.63 373.52,188.09" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="407.18,176.12 391.34,171.4 385.4,190.63 373.52,187.09" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="407.18,175.12 391.34,170.4 385.4,189.63 373.52,186.09" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 365.75 204.42)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="395.45,187.27 379.62,182.55 373.67,201.78 361.79,198.24" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="395.45,187.27 379.62,182.55 373.67,201.78 361.79,198.24" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="395.45,186.27 379.62,181.55 373.67,200.78 361.79,197.24" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="395.45,185.27 379.62,180.55 373.67,199.78 361.79,196.24" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 354.03 214.57)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="383.73,197.42 367.89,192.7 361.95,211.93 350.07,208.39" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="383.73,197.42 367.89,192.7 361.95,211.93 350.07,208.39" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="383.73,196.42 367.89,191.7 361.95,210.93 350.07,207.39" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="383.73,195.42 367.89,190.7 361.95,209.93 350.07,206.39" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 342.31 224.72)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="372,207.57 356.16,202.85 350.22,222.08 338.34,218.54" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="372,207.57 356.16,202.85 350.22,222.08 338.34,218.54" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="372,206.57 356.16,201.85 350.22,221.08 338.34,217.54" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="372,205.57 356.16,200.85 350.22,220.08 338.34,216.54" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 330.58 234.87)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="360.28,217.72 344.44,213 338.5,232.23 326.62,228.69" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="360.28,217.72 344.44,213 338.5,232.23 326.62,228.69" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="360.28,216.72 344.44,212 338.5,231.23 326.62,227.69" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="360.28,215.72 344.44,211 338.5,230.23 326.62,226.69" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 318.86 245.02)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="348.55,227.87 332.71,223.15 326.77,242.38 314.89,238.84" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="348.55,227.87 332.71,223.15 326.77,242.38 314.89,238.84" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="348.55,226.87 332.71,222.15 326.77,241.38 314.89,237.84" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="348.55,225.87 332.71,221.15 326.77,240.38 314.89,236.84" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 589.03 230.02)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="559.33,195.17 575.17,199.89 581.11,222.66 592.99,226.2" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="559.33,195.17 575.17,199.89 581.11,222.66 592.99,226.2" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="559.33,194.17 575.17,198.89 581.11,221.66 592.99,225.2" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="559.33,193.17 575.17,197.89 581.11,220.66 592.99,224.2" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 577.3 240.17)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="547.61,205.32 563.45,210.04 569.38,232.81 581.26,236.35" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="547.61,205.32 563.45,210.04 569.38,232.81 581.26,236.35" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="547.61,204.32 563.45,209.04 569.38,231.81 581.26,235.35" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="547.61,203.32 563.45,208.04 569.38,230.81 581.26,234.35" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 565.58 250.32)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="535.88,215.47 551.72,220.19 557.66,242.96 569.54,246.5" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="535.88,215.47 551.72,220.19 557.66,242.96 569.54,246.5" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="535.88,214.47 551.72,219.19 557.66,241.96 569.54,245.5" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="535.88,213.47 551.72,218.19 557.66,240.96 569.54,244.5" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 553.85 260.47)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="524.15,225.62 540,230.34 545.93,253.11 557.81,256.65" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="524.15,225.62 540,230.34 545.93,253.11 557.81,256.65" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="524.15,224.62 540,229.34 545.93,252.11 557.81,255.64999999999998" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="524.15,223.62 540,228.34 545.93,251.11 557.81,254.64999999999998" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 542.13 270.62)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="512.43,235.77 528.27,240.49 534.21,263.26 546.09,266.8" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="512.43,235.77 528.27,240.49 534.21,263.26 546.09,266.8" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="512.43,234.77 528.27,239.49 534.21,262.26 546.09,265.8" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="512.43,233.77 528.27,238.49 534.21,261.26 546.09,264.8" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 530.4 280.77)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="500.7,245.92 516.55,250.64 522.49,273.41 534.37,276.95" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="500.7,245.92 516.55,250.64 522.49,273.41 534.37,276.95" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="500.7,244.92 516.55,249.64 522.49,272.41 534.37,275.95" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="500.7,243.92 516.55,248.64 522.49,271.41 534.37,274.95" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 518.68 290.92)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="488.98,256.07 504.82,260.79 510.76,283.56 522.64,287.1" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="488.98,256.07 504.82,260.79 510.76,283.56 522.64,287.1" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="488.98,255.07 504.82,259.79 510.76,282.56 522.64,286.1" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="488.98,254.07 504.82,258.79 510.76,281.56 522.64,285.1" stroke="#fff5bd"/>
+        </g>
+        <g>
+          <rect transform="matrix(.99 .295 -.67 .58 506.95 301.07)" x="-12" y="-6" width="24" height="12" fill="#f2c271" stroke="#0f2838" rx="3"/>
+          <polyline stroke-width="11" stroke-linejoin="round" fill="none" points="477.25,266.22 493.1,270.94 499.03,293.71 510.91,297.25" stroke="#16283a"/>
+          <polyline stroke-width="8" stroke-linejoin="round" fill="none" points="477.25,266.22 493.1,270.94 499.03,293.71 510.91,297.25" stroke="#9b6a36"/>
+          <polyline stroke-width="6" stroke-linejoin="round" fill="none" points="477.25,265.22 493.1,269.94 499.03,292.71 510.91,296.25" stroke="#ffcf73"/>
+          <polyline stroke-width="2" stroke-linejoin="round" fill="none" points="477.25,264.22 493.1,268.94 499.03,291.71 510.91,295.25" stroke="#fff5bd"/>
+        </g>
+        <rect transform="matrix(.99 .295 -.67 .58 454.11 228.38)" x="-73" y="-79" width="146" height="158" rx="11" stroke="#16283a" stroke-width="3.6" fill="#152033"/>
+        <rect transform="matrix(.99 .295 -.67 .58 454.11 223.38)" x="-73" y="-79" width="146" height="158" rx="11" stroke="#16283a" stroke-width="1" fill="#152033"/>
+        <rect transform="matrix(.99 .295 -.67 .58 454.11 216.38)" x="-73" y="-79" width="146" height="158" rx="11" stroke="#16283a" stroke-width="1" fill="#152033"/>
+        <rect transform="matrix(.99 .295 -.67 .58 454.11 210.38)" x="-73" y="-79" width="146" height="158" rx="11" stroke="#16283a" stroke-width="1" fill="#152033"/>
+        <rect transform="matrix(.99 .295 -.67 .58 454.11 204.38)" x="-73" y="-79" width="146" height="158" rx="11" stroke="#16283a" stroke-width="1" fill="#455064"/>
+        <rect transform="matrix(.99 .295 -.67 .58 454.11 198.38)" x="-73" y="-79" width="146" height="158" rx="11" stroke="#16283a" stroke-width="1" fill="#152033"/>
+        <rect transform="matrix(.99 .295 -.67 .58 454.11 192.38)" x="-73" y="-79" width="146" height="158" rx="11" stroke="#16283a" stroke-width="3.6" fill="url(#blchip)"/>
+        <g transform="matrix(.99 .295 -.67 .58 454.11 192.38)" class="silk">
+          <rect x="-70" y="-76" width="140" height="152" rx="9" fill="none" stroke="#627082" stroke-width="1.6"/>
+          <path d="M-69 56V-64Q-69-75-58-75H51" fill="none" stroke="#9aa8ac" stroke-width="1.7"/>
+          <circle cx="-56" cy="-60" r="5" fill="#0c1c2c" stroke="#667684" stroke-width="1.2"/>
+          <g class="light-pop">
+            <g transform="translate(0 -20) scale(.91)">
+              <g stroke="#f6f4e2" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <path d="M-48 -14H-29 M-48 14H-29 M27 0H48"/>
+                <path d="M-28 -27H2A27 27 0 0 1 2 27H-28Z"/>
+              </g>
+            </g>
+            <text text-anchor="middle" fill="#fff4db" font-size="34" font-weight="bold" letter-spacing="2" y="38">AND</text>
+          </g>
+          <text text-anchor="middle" fill="#a6c6c7" font-size="11" y="60" letter-spacing="1.6">BL · 01</text>
+        </g>
+      </g>
+      <g transform="translate(626.37 288.7)">
+        <ellipse cx="5" cy="5" rx="42" ry="16" fill="#082236" opacity=".44"/>
+        <g stroke="#16283a" stroke-width="2.5">
+          <g>
+            <ellipse cx="-13" cy="-3.25" rx="9" ry="5" fill="url(#blbrass)"/>
+            <rect x="-16.7" y="-37" width="7.4" height="33.75" rx="2" fill="#d6d8c1"/>
+          </g>
+          <g>
+            <ellipse cx="13" cy="3.25" rx="9" ry="5" fill="url(#blbrass)"/>
+            <rect x="9.3" y="-37" width="7.4" height="40.25" rx="2" fill="#d6d8c1"/>
+          </g>
+          <path d="M-33-44V-30C-31-8 31-8 33-30V-44Z" fill="#862e2c"/>
+          <ellipse cy="-42" rx="33" ry="16" fill="#f57043"/>
+        </g>
+        <circle class="halo" cy="-66" r="101" fill="url(#halo)"/>
+        <path d="M-28-41V-71A28 28 0 0 1 28-71V-41C26-21-26-21-28-41Z" stroke="#a23820" stroke-width="2.4" fill="url(#blbulb)"/>
+        <path d="M-13-35V-59H-6L2-53H13V-32" stroke="#ffdb69" stroke-width="4" opacity=".7" fill="none"/>
+        <g class="light-pop">
+          <path d="M-22-62V-72A22 22 0 0 1 22-72V-62C19-46-19-46-22-62Z" fill="url(#filament)"/>
+          <path class="ray" d="M0 -112v-15" transform="rotate(-72 0 -69)" stroke="#f89021" stroke-linecap="round" stroke-width="4.2" style="animation-delay: 0s;"/>
+          <path class="ray" d="M0 -112v-10" transform="rotate(-36 0 -69)" stroke="#f89021" stroke-linecap="round" stroke-width="4.2" style="animation-delay: 0.16s;"/>
+          <path class="ray" d="M0 -112v-15" transform="rotate(0 0 -69)" stroke="#f89021" stroke-linecap="round" stroke-width="4.2" style="animation-delay: 0.32s;"/>
+          <path class="ray" d="M0 -112v-10" transform="rotate(36 0 -69)" stroke="#f89021" stroke-linecap="round" stroke-width="4.2" style="animation-delay: 0.48s;"/>
+          <path class="ray" d="M0 -112v-15" transform="rotate(72 0 -69)" stroke="#f89021" stroke-linecap="round" stroke-width="4.2" style="animation-delay: 0.64s;"/>
+        </g>
+        <path d="M-19-68Q-20-82-10-87" stroke="#fffcdd" stroke-width="6" stroke-linecap="round" fill="none" opacity=".92"/>
+        <path d="M-27-36Q-3-20 27-37" stroke="#ffba73" stroke-width="3" fill="none"/>
+      </g>
+    </g>
+    <g transform="translate(66 81) scale(2.08)" fill="none">
+      <g stroke="#0a212f" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M4 16h5M4 26h5M4 36h5" transform="rotate(0 26 26)" stroke-linecap="round" stroke-width="3.5"/>
+        <path d="M4 16h5M4 26h5M4 36h5" transform="rotate(90 26 26)" stroke-linecap="round" stroke-width="3.5"/>
+        <path d="M4 16h5M4 26h5M4 36h5" transform="rotate(180 26 26)" stroke-linecap="round" stroke-width="3.5"/>
+        <path d="M4 16h5M4 26h5M4 36h5" transform="rotate(270 26 26)" stroke-linecap="round" stroke-width="3.5"/>
+        <rect x="8" y="9" width="36" height="36" rx="9" fill="#2a988b"/>
+        <rect x="8" y="6.8" width="36" height="35" rx="8.5" fill="#5bd8b7"/>
+        <rect x="13" y="12" width="26" height="24.5" rx="5.5" fill="#fff5d6" stroke-width="2.3"/>
+        <g stroke-linecap="round" class="eyes" stroke-width="3.2">
+          <path d="M20 21v3m12-3v3"/>
+        </g>
+        <path d="M23 28Q26 31 29 28" stroke-width="2" stroke-linecap="round"/>
+        <path d="M38 9l5-5" stroke-linecap="round"/>
+        <circle cx="44" cy="4.5" r="3" fill="#ffb441" stroke-width="1.8"/>
+      </g>
+    </g>
+    <text x="187" y="167" fill="#fffcf2" font-size="104" font-weight="900" letter-spacing="-5">Bit<tspan fill="#69e3c3">Lab</tspan></text>
+    <text x="71" y="253" fill="#fffbec" font-size="58" font-weight="bold" letter-spacing="5">硬件实验室</text>
+    <g transform="translate(416 232)" stroke="#f8be57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M0 0h20v-14h23v28h23V0h18"/>
+      <circle cx="90" r="5"/>
+    </g>
+    <text x="74" y="320" fill="#bddace" font-size="27" font-weight="500" letter-spacing="1.3">从逻辑门到 GPU，动手看懂计算机</text>
+  </g>
+</svg>

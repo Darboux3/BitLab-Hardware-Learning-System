@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="76" viewBox="-2 -3 84 76" role="img" aria-labelledby="title">
+  <title id="title">03 · CPU 指令</title>
+  <rect x="-2" y="-3" width="84" height="76" rx="15" fill="#e6eff6"/>
+  <g fill="none" stroke="#213344" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="41" cy="57" rx="29" ry="7.5" stroke="none" fill="#835623" opacity=".12"/>
+    <path d="M11 40v7m35 7v-7" stroke-width="3"/>
+    <path d="M16 42v7m30 3v-7" stroke-width="3"/>
+    <path d="M21 44v7m25 -1v-7" stroke-width="3"/>
+    <path d="M26 46v7m20 -5v-7" stroke-width="3"/>
+    <path d="M31 48v7m15 -9v-7" stroke-width="3"/>
+    <path d="M36 50v7m10 -13v-7" stroke-width="3"/>
+    <path d="M41 52v7m5 -17v-7" stroke-width="3"/>
+    <path d="M7 32v8l37 15 29-17v-8" fill="#536686"/>
+    <path d="M7 32l37 15 29-17-36-13Z" fill="#99b5d4"/>
+    <path d="M16 30v-6L37 12 64 23v6L44 42Z" fill="#30475c"/>
+    <path d="M16 24l21-12 27 11-20 12Z" fill="#edf1ef"/>
+    <text transform="matrix(.94 .37 -.72 .45 24 23)" fill="#20324a" font-weight="900" font-size="15" stroke-width=".6">CPU</text>
+  </g>
+</svg>
