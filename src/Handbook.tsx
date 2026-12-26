@@ -8,8 +8,10 @@ export function Handbook({
   initial,
   go,
   tour,
+  pipeline,
   advanced,
 }: {
+  pipeline: () => void
   advanced: (i: number) => void
   initial: number
   go: (i: number) => void
@@ -65,6 +67,10 @@ export function Handbook({
           <button onClick={tour}>
             <Art id={7} />
             整机导览
+          </button>
+          <button onClick={pipeline}>
+            <Art id={2} />
+            CPU 流水线
           </button>
           {course.map((c, i) => (
             <button className={id === i && !filter ? 'active' : ''} key={i} onClick={() => choose(i)}>
@@ -170,6 +176,15 @@ export function Handbook({
                   ))}
                 </div>
               </div>
+            )}
+            {id === 2 && (
+              <button className="book-extra" onClick={pipeline}>
+                <Art id={2} />
+                <span>
+                  <small>CPU 流水线 · 重排指令</small>四条指令能从 12 拍缩到 8 拍吗？
+                </span>
+                <ArrowRight size={18} />
+              </button>
             )}
             {related >= 0 && (
               <button className="book-extra" onClick={() => advanced(related)}>

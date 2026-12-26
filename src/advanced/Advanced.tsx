@@ -35,6 +35,7 @@ type Props = {
   choose: (i: number) => void
   go: (i: number) => void
   bench: () => void
+  pipeline: () => void
   paused: boolean
   ring: () => void
 }
@@ -64,7 +65,7 @@ export function Advanced(props: Props) {
         ))}
       </nav>
       <Experiment {...props} key={id} />
-      <Reading id={id} />
+      <Reading id={id} pipeline={props.pipeline} />
     </div>
   )
 }

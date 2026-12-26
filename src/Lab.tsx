@@ -31,6 +31,7 @@ import { Mascot } from './Art'
 type LabProps = {
   menu: () => void
   planner: () => void
+  pipeline: () => void
   isModal: boolean
   id: number
   p: Progress
@@ -547,7 +548,12 @@ export function Lab(props: LabProps) {
               ) : (
                 <>
                   <Readout id={id} v={v} />
-                  {id === 7 ? (
+                  {id === 2 ? (
+                    <button className="read-more" onClick={props.pipeline}>
+                      <ArrowUpRight size={17} />
+                      探索 CPU 流水线
+                    </button>
+                  ) : id === 7 ? (
                     <button className="read-more" onClick={props.planner}>
                       <ArrowUpRight size={17} />
                       评估我的程序

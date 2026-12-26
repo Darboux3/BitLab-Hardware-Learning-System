@@ -108,7 +108,7 @@ export const topics: Topic[] = [
   },
   {
     name: '矩阵与缓存',
-    title: '换两行循环，少搬多少数据？',
+    title: '交换两层循环，能少搬多少数据？',
     link: 3,
     intro: '把 1 到 64 全部相加。切换行、列或分块，观察访问顺序、缓存和最终的和。',
     intuition:

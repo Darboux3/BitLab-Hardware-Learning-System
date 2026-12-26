@@ -44,12 +44,31 @@ test('Writes occur after the correct CPU stage', () => {
     assert.equal(s.pc, Math.floor(tick / 3))
   }
 })
-test('Cache hit rate, conflicts and total time for all 3 streams', () => {
+test('Cache hit rate, conflicts and total time for all 4 streams', () => {
   patterns.forEach((_, pattern) => {
     const c = cache({ pattern, step: 16 })
-    assert.equal(c.hits, [12, 0, 14][pattern])
-    assert.equal(c.cost, [56, 176, 36][pattern])
-    assert.equal(c.pct, [75, 0, 87.5][pattern])
+    assert.equal(c.hits, [12, 0, 14, 0][pattern])
+    assert.deepEqual(
+      [c.counts.首次未命中, c.counts.容量未命中, c.counts.冲突未命中],
+      [
+        [4, 0, 0],
+        [4, 12, 0],
+        [2, 0, 0],
+        [2, 0, 14],
+      ][pattern],
+    )
+    for (let step = 1; step <= 16; step++) {
+      const r = cache({ pattern, step })
+      assert.equal(
+        Object.values(r.counts).reduce((a, b) => a + b),
+        step,
+      )
+      const e = r.last
+      if (e.kind === '冲突未命中') assert.ok(e.associativeHit)
+      if (!r.events.slice(0, -1).some((x) => x.block === e.block)) assert.equal(e.kind, '首次未命中')
+    }
+    assert.equal(c.cost, [56, 176, 36, 176][pattern])
+    assert.equal(c.pct, [75, 0, 87.5, 0][pattern])
   })
 })
 test('Amdahl scaling hits an eight-core limit and allows regressions', () => {

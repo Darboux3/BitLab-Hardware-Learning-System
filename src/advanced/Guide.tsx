@@ -267,7 +267,7 @@ export function Guide(props: GuideProps) {
     </aside>
   )
 }
-export function Reading({ id }: { id: number }) {
+export function Reading({ id, pipeline }: { id: number; pipeline: () => void }) {
   const t = topics[id]
   return (
     <section className="block ax-reading">
@@ -287,6 +287,12 @@ export function Reading({ id }: { id: number }) {
         ))}
       </div>
       <div className="ax-sources">
+        {id === 0 && (
+          <button className="link" onClick={pipeline}>
+            进 CPU 流水线，看谁在等寄存器
+            <ArrowRight size={15} />
+          </button>
+        )}
         {t.source.map(([title, url]) => (
           <a key={title} target="_blank" rel="noopener noreferrer" href={url}>
             {title} <ArrowUpRight size={14} />

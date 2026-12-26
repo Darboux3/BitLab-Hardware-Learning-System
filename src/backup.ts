@@ -1,5 +1,5 @@
 import type { Progress } from './state'
-import { defaults, type V } from './model.ts'
+import { defaults, patterns, type V } from './model.ts'
 import { connect, presets, parts, type Circuit, type Node } from './circuit.ts'
 import { studyOK, type Study } from './advanced/study.ts'
 
@@ -50,7 +50,7 @@ function controlsOK(v: V, i: number) {
     case 2:
       return isInt(base, 15) && isInt(add, 15) && isInt(tick, 9)
     case 3:
-      return isInt(pattern, 2) && isInt(step, 16)
+      return isInt(pattern, patterns.length - 1) && isInt(step, 16)
     case 4:
       return [1, 2, 4, 8, 16].includes(workers) && isInt(parallel, 100) && parallel % 5 === 0 && isInt(tax, 4)
     case 5:

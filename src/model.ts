@@ -50,23 +50,36 @@ export const streams = [
   seq(16),
   seq(16).map((i) => (i % 4) * 4 + Math.floor(i / 4)),
   seq(16).map((i) => i % 8),
+  seq(16).map((i) => (i % 2) * 8 + (Math.floor(i / 2) % 4)),
 ]
-export const patterns = ['顺序读', '跨步读', '重复读']
+export const patterns = ['顺序读', '跨步读', '重复读', '同槽读']
 export function cache({ pattern, step }: V) {
   const addresses = streams[pattern],
     slots = [-1, -1]
+  // Classify misses against a fully associative LRU cache of equal capacity.
+  const seen = new Set<number>(),
+    lru: number[] = []
+  const counts = { 首次未命中: 0, 容量未命中: 0, 冲突未命中: 0, 命中: 0 }
   const events = addresses.slice(0, step).map((a) => {
     const block = a >> 2,
       slot = block % 2,
       before = slots[slot],
       hit = block === before
+    const found = lru.indexOf(block)
+    const kind = hit ? '命中' : !seen.has(block) ? '首次未命中' : found === -1 ? '容量未命中' : '冲突未命中'
+    counts[kind]++
+    seen.add(block)
+    if (found !== -1) lru.splice(found, 1)
+    lru.unshift(block)
+    if (lru.length > slots.length) lru.pop()
     slots[slot] = block
-    return { a, block, slot, before, hit }
+    return { a, block, slot, before, hit, kind, associativeHit: found >= 0 }
   })
   const hits = events.filter((e) => e.hit).length,
     miss = step - hits
   return {
     slots,
+    counts,
     events,
     addresses,
     hits,
@@ -228,7 +241,7 @@ export function frames(id: number, v: V): Frame[] {
           e = cache(s).last!
         return f(
           s,
-          `读 [${e.a}] ${e.hit ? '命中，直接从缓存返回。' : (e.before < 0 ? '未命中，' : '冲突未命中，') + '把 ' + e.block * 4 + '～' + (e.block * 4 + 3) + ' 装入行 ' + e.slot + '。'}`,
+          `读 [${e.a}] ${e.hit ? '命中，直接从缓存返回。' : e.kind + '，' + '把 ' + e.block * 4 + '～' + (e.block * 4 + 3) + ' 装入行 ' + e.slot + '。'}`,
         )
       })
     case 4:

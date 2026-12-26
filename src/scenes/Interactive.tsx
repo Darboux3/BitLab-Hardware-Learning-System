@@ -61,13 +61,21 @@ function readings(id: number, v: V): Reading {
       const r = cache(v)
       return [
         '已读 ' + v.step + ' / 16',
-        r.last ? '[' + r.last.a + '] ' + (r.last.hit ? '命中' : '未命中') : '缓存为空',
+        r.last ? '[' + r.last.a + '] ' + r.last.kind : '缓存为空',
         [
           ['命中 / 未命中', r.hits + ' / ' + r.miss],
           ['命中率', v.step ? fmt(r.pct, 1) + '%' : '—'],
           ['总耗时', r.cost + ' 拍'],
         ],
-        '每块有 4 个元素，偶数块放在行 0，奇数块放在行 1。命中用 1 拍，未命中用 11 拍。',
+        !r.last
+          ? '每块 4 项，偶数块放行 0，奇数块放行 1。命中 1 拍，未命中 11 拍。'
+          : r.last.hit
+            ? '块 ' + r.last.block + ' 还在行 ' + r.last.slot + '，直接取回，只需 1 拍。'
+            : r.last.kind === '首次未命中'
+              ? '第一次读取块 ' + r.last.block + '，即使要替换旧块也属于首次未命中。共需 11 拍。'
+              : r.last.kind === '冲突未命中'
+                ? '两个块都只能放第 0 行。若允许任选一行，容量不变也能命中。'
+                : '四个块轮流访问。即使允许任选一行，只有两行的 LRU 缓存也留不住这一块。',
       ]
     }
     case 4: {

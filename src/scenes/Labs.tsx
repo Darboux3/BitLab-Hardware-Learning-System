@@ -421,7 +421,7 @@ export function CPU({ v, set }: SceneProps) {
   )
 }
 export function Cache({ v, set }: SceneProps) {
-  const { slots, events, addresses, last } = cache(v)
+  const { slots, events, addresses, last, counts } = cache(v)
   return (
     <>
       <div className="control-row">
@@ -533,6 +533,9 @@ export function Cache({ v, set }: SceneProps) {
         </text>
         <text x="262" y="319" textAnchor="start" fontSize="15" fill="#995e0e">
           黄色未命中
+        </text>
+        <text x="765" y="319" textAnchor="end" fontSize="16" fill="#506471">
+          首次 {counts.首次未命中}　容量 {counts.容量未命中}　冲突 {counts.冲突未命中}
         </text>
       </Chart>
     </>

@@ -24,6 +24,8 @@ import { done, useSaved, key, start, type Progress, clickSound } from './state'
 import { course } from './course'
 import { pad } from './model'
 import { Art, Mascot } from './Art'
+import { PipelineLab } from './PipelineLab'
+import { goals } from './pipeline'
 import { Tour } from './Tour'
 import { Handbook } from './Handbook'
 import { Workshop } from './Workshop'
@@ -48,7 +50,7 @@ function App() {
   const [returnPage, setReturnPage] = useState(0)
   const [round, setRound] = useState(0)
   const [planning, plan] = useState<'estimate' | 'measure' | null>(null)
-  const [tour, showTour] = useState(false)
+  const [feature, showFeature] = useState<'pipeline' | 'tour' | null>(null)
   const [epoch, bump] = useState(0)
   const [modal, open] = useState('')
   const [clear, ask] = useState(false)
@@ -64,13 +66,18 @@ function App() {
   }
   const goPage = (n: number) => {
     setScreen(n)
-    showTour(false)
+    showFeature(null)
     plan(null)
     window.scrollTo({ top: 0 })
   }
   const tourStart = () => {
     goPage(2)
-    showTour(true)
+    showFeature('tour')
+  }
+  const pipeline = () => {
+    goPage(2)
+    showFeature('pipeline')
+    open('')
   }
   const planner = () => {
     goPage(3)
@@ -203,6 +210,7 @@ function App() {
               key={id + '-' + epoch}
               menu={() => open('全部章节')}
               planner={planner}
+              pipeline={pipeline}
               isModal={!!modal}
               id={id}
               p={progress[id]}
@@ -299,6 +307,7 @@ function App() {
             study={study}
             save={setStudy}
             choose={advanced}
+            pipeline={pipeline}
             go={go}
             bench={() => goPage(3)}
             paused={!!modal}
@@ -307,10 +316,20 @@ function App() {
         ) : screen === 1 ? (
           <Workshop key={epoch} />
         ) : screen === 2 ? (
-          tour ? (
-            <Tour go={go} back={() => showTour(false)} />
+          feature === 'pipeline' ? (
+            <PipelineLab
+              state={study.pipe}
+              save={(pipe) => setStudy((prev) => ({ ...prev, pipe }))}
+              paused={!!modal}
+              ring={ring}
+              back={() => showFeature(null)}
+              register={() => advanced(0)}
+              core={() => go(2)}
+            />
+          ) : feature === 'tour' ? (
+            <Tour go={go} back={() => showFeature(null)} />
           ) : (
-            <Handbook advanced={advanced} initial={id} go={go} tour={tourStart} />
+            <Handbook pipeline={pipeline} advanced={advanced} initial={id} go={go} tour={tourStart} />
           )
         ) : planning ? (
           <Planner initial={planning} close={() => goPage(3)} />
@@ -489,6 +508,13 @@ function App() {
                     {mastered(study.scores[i], i) ? <Check size={15} /> : <ChevronRight size={15} />}
                   </button>
                 ))}
+                <button onClick={pipeline}>
+                  <span>CPU 流水线</span>
+                  <small>
+                    拓展验证 {goals.filter((_, i) => (study.pipe?.seen ?? 0) & (1 << i)).length}/3
+                  </small>
+                  {study.pipe?.seen === 7 ? <Check size={15} /> : <ChevronRight size={15} />}
+                </button>
               </div>
             </>
           )}
