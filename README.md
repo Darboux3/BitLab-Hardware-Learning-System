@@ -3,18 +3,18 @@
 </h1>
 
 <p align="center">
-  <strong>8 章课程</strong> · <strong>24 项实验</strong> · <strong>24 道题</strong> · <strong>3 组实测</strong>
+  <strong>8 章主线</strong> · <strong>5 站进阶</strong> · <strong>39 项动手任务</strong> · <strong>34 道题</strong> · <strong>3 组实测</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/Darboux3/BitLab-Hardware-Learning-System/archive/refs/heads/main.zip"><strong>下载 ZIP</strong></a>　·　<a href="#课程地图">课程</a>　·　<a href="#本机实测">实测</a>　·　<a href="#开发指南">开发</a>
+  <a href="https://github.com/Darboux3/BitLab-Hardware-Learning-System/archive/refs/heads/main.zip"><strong>下载 ZIP</strong></a>　·　<a href="#课程地图">课程</a>　·　<a href="#进阶实验">进阶</a>　·　<a href="#本机实测">实测</a>　·　<a href="#开发指南">开发</a>
 </p>
 
 **程序跑得慢，该加线程、换 GPU，还是先改数据访问顺序？**
 
-BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己的电脑验证猜想。无需电路基础。
+BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己的电脑验证猜想。无需电路基础。已经会写程序的话，可以直接试试**矩阵与缓存**，或者把自己的计时表带进**复核程序计时**。
 
 > **离线学习**　下载并解压 [项目 ZIP](https://github.com/Darboux3/BitLab-Hardware-Learning-System/archive/refs/heads/main.zip)，用 Chrome 或 Edge 打开 **硬件实验室.html**，本地免安装、免登录。<br>
-> **单文件版**　也可以打开 [硬件实验室.html](./硬件实验室.html) 文件页，点击 **Download raw file**。一个文件就能用全部功能。
+> **单文件版**　也可以打开 [硬件实验室.html](./硬件实验室.html) 文件页，点击 **Download raw file**。一个文件包含完整课堂、实验台和计时工具。
 
 <p align="center">
   <picture>
@@ -57,7 +57,7 @@ BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己�
 | <img src="./docs/images/chapters/01.svg" width="40" alt="开关与指示灯"> | **01 · 逻辑门**　打开 A、关闭 B。把与门换成或门，灯会亮吗？ |
 | <img src="./docs/images/chapters/02.svg" width="40" alt="二进制积木"> | **02 · 二进制加法**　算一遍 `1111 + 0001`。只保留低四位时，为什么结果变成了零？ |
 | <img src="./docs/images/chapters/03.svg" width="40" alt="处理器"> | **03 · CPU 指令**　逐拍执行 `x += 3`。第 6 拍寄存器变了，内存为何没变？ |
-| <img src="./docs/images/chapters/04.svg" width="40" alt="内存条"> | **04 · 内存与缓存**　读同样的 16 个元素。换成跨步读，为什么缓存命中率会掉到零？ |
+| <img src="./docs/images/chapters/04.svg" width="40" alt="内存条"> | **04 · 内存与缓存**　读同样的 16 个元素。跨步读和同槽读都可能零命中，原因一样吗？ |
 | <img src="./docs/images/chapters/05.svg" width="40" alt="多核芯片"> | **05 · 多核与线程**　让 80% 的工作可以并行。开 4 个线程，能把 100 ms 压到 25 ms 吗？ |
 | <img src="./docs/images/chapters/06.svg" width="40" alt="显卡"> | **06 · GPU 并行**　切换「往返」和「驻留」，比较 1 个与 128 个任务。何时传输比计算更慢？ |
 | <img src="./docs/images/chapters/07.svg" width="40" alt="性能图"> | **07 · 性能瓶颈**　调整每字节的浮点运算次数。何时从带宽受限变成算力受限？ |
@@ -78,6 +78,35 @@ BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己�
 
 </details>
 
+<details>
+<summary><strong>单核也能重叠工作</strong>　把四条指令从 12 拍缩短到 8 拍</summary>
+
+从第 3 章点「探索 CPU 流水线」，也可以在「知识手册」进入。先用原顺序运行到底，再打开结果转发，把独立的 C 上移到 A 与 B 之间。检查三次运行结束时 R4 是否都为 16。
+
+![流水线运行到第 4 拍。B 正在等 A 的寄存器，C 留在取指阶段，执行位出现空泡。](./docs/images/pipeline.png)
+
+这里使用按序、单发射、访存一拍的五级模型。三个拓展目标单独记录。试着把 B 放到 A 前面，看看系统为什么拒绝这种改动。
+
+</details>
+
+## 进阶实验
+
+**先猜结果，固定一组输入，只改一个条件。** 每站有分步演示、3 项挑战和 2 道小测。点击「固定对照」后可以交换两组设置，或导出附带实验条件、计算结果和适用范围的 Markdown 笔记。
+
+| 入口 | 动手做一次 | 能带回代码的问题 |
+| --- | --- | --- |
+| 01 · 时钟与寄存器 | 设置四位输入，走半拍，关闭写使能 | 数据线变了，保存的值什么时候才变？ |
+| 02 · 矩阵与缓存 | 从逐列切换到逐行或 4 × 4 分块 | 两层循环交换顺序，为什么可能少搬数据？ |
+| 03 · 线程竞态 | 让两个线程先读后写，再试锁和原子加 | 结果偶尔正确，能证明所有交错都正确吗？ |
+| 04 · GPU 合并访存 | 改变步长和偏移，从线程追到内存段 | 同样请求 128 B，为什么覆盖的段数不同？ |
+| 05 · 大模型显存 | 分开调权重和 KV 位宽，再放大上下文和并发 | 权重能放下，还能多服务几条序列？ |
+
+![同一份矩阵逐列读和逐行读的对照。求和都是 2080，四行缓存下分别读取 1024 B 和 256 B。](./docs/images/matrix.png)
+
+在这台 **4 行、每行 16 B** 的教学缓存上，逐列读完后固定对照，换成逐行再读完。读取量减少 **75%**，两次求和都为 2080。实际运行是否能快四倍，还要看其他计算、预取与缓存层级。接下来可以在「本机实测 → 内存访问」验证访问顺序在自己设备上的影响。
+
+> **复习站**　点击右上角的进度环，进入「复习站」。先独立回答，再看解析。错题会按待练状态与失误次数排序。没有错题也能抽取 3 道主线题与 2 道进阶题做混合自测。
+
 ## 本机实测
 
 打开 **本机实测**，先猜哪种实现会更快，再换一个数据规模试试。浏览器会运行内置样例，预热后交替测量 **5 轮**，校验结果并比较中位数。每轮数据都能导出为 CSV。
@@ -94,7 +123,8 @@ BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己�
 
 1. **建立基线。** 固定输入并校验输出，记录单线程全程耗时和最耗时那段代码的用时。
 2. **比较方案。** 填入可并行比例、有效核数和调度开销，再填 GPU 计算、启动、传输量和带宽。对比三种方案的全程时间，查看 GPU 占优的传输量上限。
-3. **带回项目。** 导出 Markdown 报告，把附带的复测清单交给编程助手，用同一份输入验证估算。
+3. **带回项目。** 导出评估与验证清单，交给编程助手，在原有环境里运行。GPU 要等待完成，记录含传输的端到端时间。
+4. **复核计时。** 在「本机实测 → 复核程序计时」粘贴或导入 CSV，先确认输入和输出，再比较中位数、波动与加速比。选择「同时对照估算」即可检查偏差并导出报告。
 
 <details>
 <summary><strong>看一个估算示例</strong>　多传多少数据，GPU 就会失去优势？</summary>
@@ -107,14 +137,28 @@ BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己�
 
 </details>
 
+<details>
+<summary><strong>预计 GPU 最快，计时却是多线程领先</strong>　复算偏差，再设计下一次测量</summary>
+
+点击「复核程序计时 → 载入教学计时」。合成示例中，GPU 含往返的五轮中位数为 72 ms，比预计的 41 ms 多了 31 ms。下一步分别测上传、执行、同步等待和读回，才能判断多出来的时间花在哪里。
+
+![教学计时复核页面。三组预计时间和计时中位数并排显示，每组标出范围、误差和相对加速比。](./docs/images/verification.png)
+
+也可以用 [Node.js 示例](./examples/measure-program.mjs) 在自己的电脑上执行 `node examples/measure-program.mjs run-01.csv`，得到逐字节校验过的单线程与多线程数据。详见 [程序计时实验指南](./docs/measurement.md)。
+
+</details>
+
+表头为 `single_ms,multi_ms,gpu_ms`。至少 3 轮，建议 5 轮以上，未测的对照方案可整列留空。导入内容仅在评估页内存里处理。内置实测的 CSV 描述各自的任务，不能与另一段程序的时间混用。
+
 ## 使用与备份
 
 <details>
 <summary><strong>课堂操作</strong>　回放动画、查术语、继续学习</summary>
 
-- 实验台下方可以暂停、逐步前进或后退、选步和调速。右上角可以重置实验或进入专注模式。
+- 主线实验台下方可以暂停、前进、后退、选步和调速。演示期间点对号采用这一步，点叉号恢复原设置。手动操作会从当前画面接管。
 - 点击概念面板的信息图标，或在「知识手册」搜索术语。各章附有参考资料，打开外部原文需要联网。
-- 点击顶部「学习进度」，查看记录并选择未完成的章节。小屏可点当前章号切换课程。设置中可以开启按键音效或减少动态效果。
+- 点击顶部进度环打开「学习记录」，继续未完成的章节。设置中可以开启操作音效或减少动态效果。
+- 小屏可以通过进阶快捷栏在操作台与挑战间跳转。用键盘时，可按 <kbd>Tab</kbd> 进入矩阵或线程组，用方向键移动，再按 <kbd>Enter</kbd> 选择。
 
 </details>
 
@@ -123,11 +167,13 @@ BitLab 带你从点亮一盏灯开始，逐拍跟踪一行代码，再用自己�
 
 进度、实验状态、电路和最近 8 份实测记录保存在当前浏览器本地，没有云同步。移动文件、更换浏览器、使用隐私窗口或清除浏览数据后，可能看不到原记录。禁用本地存储时仍可在当前会话学习。
 
-在原位置打开「设置 → 导出备份」，在新位置点击「恢复备份」，选择 JSON 文件并确认。备份只含课程与当前电路，实测记录请单独导出 CSV。
+在原位置打开「设置 → 导出备份」，在新位置点击「恢复备份」，选择 JSON 文件并确认。备份包含八章主线、五站进阶、固定的对照、流水线拓展、复习记录和当前电路。恢复第一版备份会保留新版进阶记录。内置实测请单独导出 CSV，程序估算和复核报告也请另行保存。
 
 </details>
 
 ## 开发指南
+
+[课程设计与下一阶段计划](./docs/roadmap.md) · [四轮核验与改进记录](./docs/iterations.md) · [程序计时指南](./docs/measurement.md)
 
 <details>
 <summary><strong>从源码运行与验证</strong>　Node.js 24 · npm · React · TypeScript</summary>
@@ -146,6 +192,7 @@ npm.cmd run dev
 | `npm.cmd run test:ui` | 用已安装的 Chrome 验证学习流程、工坊、实测、导出、触控和动画 |
 | `npm.cmd run verify` | 依次执行构建、单元测试和界面测试 |
 | `node tests/portable.mjs` | 用 Edge 在断网环境验证独立副本，生成课堂预览图 |
+| `npm.cmd run screenshots` | 使用构建出的离线版更新 README 内的五张功能截图 |
 
 可用 `$env:BROWSER='msedge'` 或 `$env:BROWSER='chrome'` 切换测试浏览器。测试使用独立的浏览器上下文。
 
@@ -155,8 +202,9 @@ npm.cmd run dev
 <summary><strong>源码导航</strong>　课程、图形、计算模型与实测实现</summary>
 
 - [课程与题目](./src/course.ts) · [计算模型与分步演示](./src/model.ts) · [整机导览](./src/Tour.tsx)
+- [五站进阶实验](./src/advanced/) · [流水线调度](./src/pipeline.ts) · [复习站](./src/Review.tsx)
 - [实验场景与 SVG 元件](./src/scenes/) · [组合电路求值](./src/circuit.ts)
-- [CPU 和内存实测](./src/measure.ts) · [WebGPU 实测](./src/gpuTrial.ts) · [程序评估模型](./src/estimation.ts)
+- [CPU 和内存实测](./src/measure.ts) · [WebGPU 实测](./src/gpuTrial.ts) · [程序评估模型](./src/estimation.ts) · [计时复核](./src/timings.ts)
 
 离线文件内含 React、React DOM、Scheduler 和 Lucide React 的许可声明。
 

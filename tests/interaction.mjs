@@ -8,8 +8,12 @@ const lab = (p, i) => p.locator('.ax-list button').nth(i).click()
 const study = (p) => saved(p, '.study')
 await open(async (p) => {
   const c = (n) => click(p, n)
-  await p.clock.install()
-  await p.reload()
+  const real = process.env.REAL_CLOCK === '1'
+  if (!real) {
+    await p.clock.install()
+    await p.reload()
+  } else p.setDefaultTimeout(7500)
+  const advance = (ms) => (real ? p.waitForTimeout(ms) : p.clock.fastForward(ms))
   await c('进阶实验')
   for (const [i, topic] of topics.entries()) {
     await lab(p, i)
@@ -22,11 +26,11 @@ await open(async (p) => {
       await p.locator('.ax-caption [role=status]').filter({ hasText: frames[f].caption }).waitFor()
       if (f === 1) {
         await c('学习记录')
-        await p.clock.fastForward(3500)
+        await advance(3500)
         assert.ok((await p.locator('.ax-caption').innerText()).includes(frames[f].caption))
         await c('关闭')
       }
-      if (f < frames.length - 1) await p.clock.fastForward(2900)
+      if (f < frames.length - 1) await advance(2900)
     }
     await button(p, '重新演示').waitFor()
     assert.deepEqual(await study(p), before)
@@ -43,16 +47,13 @@ await open(async (p) => {
     await c('交换两组')
     assert.deepEqual((await study(p)).labs, before.labs)
     await c('交换两组')
-    assert.ok((await download(p, '导出对照笔记')).includes(topic.title))
     console.log('Playback isolated and reversible ·', topic.name, frames.length, 'frames')
   }
-  await c('设置')
-  const exported = JSON.parse(await download(p, '导出备份'))
-  assert.equal(Object.keys(exported.study.pins).length, 5)
-  await c('关闭')
+  const pinned = (await study(p)).pins
+  assert.equal(Object.keys(pinned).length, 5)
   await p.reload()
   await c('进阶实验')
-  assert.deepEqual((await study(p)).pins, exported.study.pins)
+  assert.deepEqual((await study(p)).pins, pinned)
   await lab(p, 1)
   await c('逐行')
   await c('读完')
@@ -64,11 +65,11 @@ await open(async (p) => {
   assert.ok((await study(p)).labs.matrix.step < 64)
   await c('暂停读取')
   const step = (await study(p)).labs.matrix.step
-  await p.clock.fastForward(3000)
+  await advance(3000)
   assert.equal((await study(p)).labs.matrix.step, step)
   await c('连续读')
   await c('读取元素 64')
-  await p.clock.fastForward(300)
+  await advance(300)
   assert.equal((await study(p)).labs.matrix.step, 64)
   await c('取消固定')
   assert.equal(await p.locator('.ax-compare').count(), 0)
@@ -83,6 +84,18 @@ await open(async (p) => {
   await c('学习课堂')
   await c('进阶实验')
   assert.deepEqual((await study(p)).labs.budget, budget)
+  // Finish all clock manipulation before downloads. Edge may leave a download target open.
+  await lab(p, 1)
+  await c('固定对照')
+  for (const [i, topic] of topics.entries()) {
+    await lab(p, i)
+    assert.ok((await download(p, '导出对照笔记')).includes(topic.title))
+  }
+  await c('设置')
+  const exported = JSON.parse(await download(p, '导出备份'))
+  assert.equal(Object.keys(exported.study.pins).length, 5)
+  assert.deepEqual(exported.study.pins, (await study(p)).pins)
+  await c('关闭')
   console.log('Continue from demo, switch pages, pin backup and automatic reading passed')
 })
 

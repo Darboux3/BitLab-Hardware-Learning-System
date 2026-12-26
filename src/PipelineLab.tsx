@@ -160,7 +160,7 @@ export function PipelineLab({ state = initialPipe, save, back, register, core, p
       <div className="subtop">
         <button className="link" onClick={back}>
           <ArrowLeft size={15} />
-          知识手册
+          返回知识手册
         </button>
         <button className="link" onClick={core}>
           第 03 章 · CPU 指令
