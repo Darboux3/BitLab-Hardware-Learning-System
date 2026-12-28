@@ -1,5 +1,5 @@
 import { engines, evaluatePlan, sameTime, type Plan } from './estimation.ts'
-import { median } from './measure.ts'
+import { median, summarize, assess } from './evidence.ts'
 
 export const header = ['single_ms', 'multi_ms', 'gpu_ms']
 export const template = header.join(',')
@@ -82,41 +82,19 @@ export function analyze(data: Measurements, plan?: Plan) {
   const estimate = plan ? evaluatePlan(plan) : undefined
   const base = median(data.series[0].values)
   const rows = data.series.map(({ engine, values }) => {
-    const predicted = estimate?.times[engine],
-      actual = median(values)
-    const min = Math.min(...values),
-      max = Math.max(...values)
+    const predicted = estimate?.times[engine]
+    const stats = summarize(engines[engine], values)
+    const { actual } = stats
     const diff = predicted === undefined || sameTime(actual, predicted) ? 0 : actual - predicted
     const comparison =
       predicted === undefined ? undefined : { predicted, diff, delta: (100 * diff) / predicted }
-    return {
-      engine,
-      name: engines[engine],
-      comparison,
-      actual,
-      min,
-      max,
-      speed: base / actual,
-      spread: (max - min) / actual,
-      values,
-    }
+    return { ...stats, engine, comparison, speed: base / actual }
   })
-  const [best, second] = rows.slice().sort((a, b) => a.actual - b.actual)
+  const { best, warnings, verdict } = assess(rows)
   const threshold = Math.min(...rows.map((x) => x.comparison?.predicted ?? Infinity))
   const expected = rows.filter((x) => x.comparison && sameTime(x.comparison.predicted, threshold))
-  const warnings: string[] = []
-  if (data.rounds < 5) warnings.push('不足 5 轮，建议增加重复次数。')
-  if (rows.some((x) => x.actual < 1)) warnings.push('有中位数低于 1 ms，请扩大任务或将多次执行一起计时。')
-  const noisy = rows.filter((x) => x.spread > 0.3)
-  if (noisy.length)
-    warnings.push(noisy.map((x) => x.name).join('、') + ' 的极差超过中位数的 30%，请检查后台负载与预热。')
-  if (second.actual / best.actual < 1.05)
-    warnings.push(best.actual === second.actual ? '最短中位数并列。' : '前两名中位数差距小于 5%。')
-  else if (rows.some((x) => x !== best && x.min <= best.max))
-    warnings.push('最快方案与其他方案的样本范围有重叠。')
   const missing = engines.filter((_, i) => !rows.some((r) => r.engine === i))
   const changed = estimate ? !expected.includes(best) : null
-  const verdict = warnings.length ? '暂不判断哪种方案更快' : best.name + '的中位数最短'
   const note =
     '只比较已测方案。' +
     (estimate

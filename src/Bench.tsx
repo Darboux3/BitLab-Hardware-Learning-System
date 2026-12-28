@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
+import { useTrial } from './useTrial'
+import { ChartSpline, ChevronRight } from 'lucide-react'
 import {
   Activity,
   Download,
@@ -9,6 +11,7 @@ import {
   History,
   BarChart3,
 } from 'lucide-react'
+import { assess, summarize } from './evidence'
 import { downloadText } from './download'
 import { Art, Mascot } from './Art'
 import { key, useSaved } from './state'
@@ -54,32 +57,29 @@ function Result({ r }: { r: RecordSet }) {
   const [left, right] = isGPU ? ['CPU 单线程', 'GPU'] : title
   const big = a < b ? left : right,
     other = a < b ? right : left
-  const short = Math.min(a, b) < 1
-  const spread = (arr: number[]) =>
-    median(arr) > 0 ? (Math.max(...arr) - Math.min(...arr)) / median(arr) : 0
-  const noisy = [
-    r.samples.map((s) => s.a),
-    r.samples.map((s) => s.b),
-    ...(isGPU ? [r.samples.map((s) => s.resident!)] : []),
-  ].some((arr) => spread(arr) > 0.3)
-  const insight =
-    ratio === 0
-      ? '样本短于计时精度，请增大规模再试。'
-      : short
-        ? '耗时不足 1 ms，计时和通信噪声占比较大，建议提高规模复测。'
-        : ratio < 1.05
-          ? '两者差距小于 5%，当前测量不宜断定谁更快。'
-          : isGPU
-            ? a < b
-              ? '计入往返后 CPU 先完成。比较驻留时间，看看尽量让中间数据留在 GPU 上是否有帮助。'
-              : '本例中，许多独立窗口可同时处理。换个窗口宽度或数据规模，观察收益如何改变。'
-            : r.mode
-              ? a < b
-                ? '顺序读取相邻地址，缓存行更容易复用。真实硬件还有预取等机制，耗时不会只由命中率决定。'
-                : '跨步读取本次更快。缓存容量、预取、运行时优化和系统负载都可能改变结果，建议换更大规模复测。'
-              : a < b
-                ? '任务拆分和消息调度也要花时间。增大规模再测，看看更多计算能否摊薄开销。'
-                : '独立的计算可以分给多个 Worker。同步与调度仍会消耗时间，实际加速不一定等于线程数。'
+  const { warnings, verdict } = assess([
+    summarize(
+      left,
+      r.samples.map((s) => s.a),
+    ),
+    summarize(
+      right,
+      r.samples.map((s) => s.b),
+    ),
+  ])
+  const insight = warnings.length
+    ? warnings.join(' ')
+    : isGPU
+      ? a < b
+        ? '计入往返后 CPU 先完成。比较驻留时间，看看尽量让中间数据留在 GPU 上是否有帮助。'
+        : '本例中，许多独立窗口可同时处理。换个窗口宽度或数据规模，观察收益如何改变。'
+      : r.mode
+        ? a < b
+          ? '顺序读取相邻地址，缓存行更容易复用。真实硬件还有预取等机制，耗时不会只由命中率决定。'
+          : '跨步读取本次更快。缓存容量、预取、运行时优化和系统负载都可能改变结果，建议换更大规模复测。'
+        : a < b
+          ? '任务拆分和消息调度也要花时间。增大规模再测，看看更多计算能否摊薄开销。'
+          : '独立的计算可以分给多个 Worker。同步与调度仍会消耗时间，实际加速不一定等于线程数。'
   return (
     <div className="result fade">
       <div className="subtop">
@@ -108,14 +108,10 @@ function Result({ r }: { r: RecordSet }) {
           </div>
         ))}
       </div>
-      <div className="response">
+      <div className={'response' + (warnings.length ? ' evidence-warning' : '')}>
         <strong>
           {isGPU ? '计入往返后，' : ''}
-          {ratio === 0
-            ? '计时精度不足'
-            : ratio === 1
-              ? '两组中位数相同'
-              : big + ' 的速度是 ' + other + ' 的 ' + fmt(ratio, 2) + ' 倍'}
+          {warnings.length ? verdict : big + ' 的速度是 ' + other + ' 的 ' + fmt(ratio, 2) + ' 倍'}
         </strong>
         {insight}
         {isGPU && (
@@ -142,11 +138,6 @@ function Result({ r }: { r: RecordSet }) {
           </div>
         ))}
       </div>
-      {noisy && (
-        <p className="noise">
-          这次有一组数据的极差超过中位数的 30%。建议保持页面在前台，再跑一次，比较两次中位数。
-        </p>
-      )}
       <div className="verified">
         <CheckCircle2 size={16} />
         两组计算结果一致，校验值 {r.answer.toLocaleString()}
@@ -154,7 +145,15 @@ function Result({ r }: { r: RecordSet }) {
     </div>
   )
 }
-export function Bench({ planner, compare }: { planner: () => void; compare: () => void }) {
+export function Bench({
+  planner,
+  compare,
+  scaleLab,
+}: {
+  planner: () => void
+  compare: () => void
+  scaleLab: () => void
+}) {
   const [history, log] = useSaved<RecordSet[]>(key + '.runs', [], Array.isArray)
   const records = recentRuns(history)
   const [current, pick] = useState<RecordSet | undefined>(records[0])
@@ -163,34 +162,25 @@ export function Bench({ planner, compare }: { planner: () => void; compare: () =
   const [num, change] = useState(current?.mode === 0 ? current.workers : 4)
   const [size, scale] = useState(current ? testSizes.indexOf(current.n) : 1)
   const [stage, tick] = useState(-2)
-  const [error, oops] = useState('')
-  const controller = useRef<AbortController | null>(null)
-  const busy = stage !== -2
-  useEffect(
-    () => () => {
-      controller.current?.abort()
-    },
-    [],
-  )
-  const run = async () => {
-    const session = new AbortController()
-    controller.current = session
-    oops('')
+  const { busy, error, clear, stop, start } = useTrial()
+  const run = () => {
     tick(-1)
-    try {
-      const result =
+    void start(
+      (signal) =>
         mode === 2
-          ? await measureGPU(testSizes[size], windowSize, session.signal, tick)
-          : await measure(mode, testSizes[size], num, session.signal, tick)
-      log((prev) => [result, ...recentRuns(prev).slice(0, 7)])
-      pick(result)
-    } catch (e) {
-      if (!session.signal.aborted) oops((e as Error).message)
-    } finally {
-      tick(-2)
-      controller.current = null
-    }
+          ? measureGPU(testSizes[size], windowSize, signal, tick)
+          : measure(mode, testSizes[size], num, signal, tick),
+      (result) => {
+        log((prev) => [result, ...recentRuns(prev).slice(0, 7)])
+        pick(result)
+      },
+    )
   }
+  const tools = [
+    { name: '线程扩展曲线', hint: '对比 1、2、4、8 个 Worker', icon: ChartSpline, go: scaleLab },
+    { name: '评估我的程序', hint: '比较 CPU 和 GPU 方案', icon: BarChart3, go: planner },
+    { name: '复核程序计时', hint: '导入计时与分段轨迹', icon: CheckCircle2, go: compare },
+  ]
   return (
     <div className="bench fade">
       <div className="page-heading">
@@ -199,14 +189,6 @@ export function Bench({ planner, compare }: { planner: () => void; compare: () =
           <p>在浏览器中运行两种实现，用你电脑的真实数据检验猜想。</p>
         </div>
         <div className="row">
-          <button disabled={busy} className="secondary" onClick={planner}>
-            <BarChart3 size={17} />
-            评估我的程序
-          </button>
-          <button disabled={busy} className="secondary" onClick={compare}>
-            <CheckCircle2 size={17} />
-            复核程序计时
-          </button>
           <div className="logical">
             <Art id={2} />
             <div>
@@ -215,6 +197,18 @@ export function Bench({ planner, compare }: { planner: () => void; compare: () =
             </div>
           </div>
         </div>
+      </div>
+      <div className="bench-tools">
+        {tools.map(({ name, hint, icon: Icon, go }) => (
+          <button className="block" aria-label={name} key={name} disabled={busy} onClick={go}>
+            <Icon />
+            <span>
+              <b>{name}</b>
+              <small>{hint}</small>
+            </span>
+            <ChevronRight size={16} />
+          </button>
+        ))}
       </div>
       {history.length !== records.length && (
         <p role="status" className="tip">
@@ -233,7 +227,7 @@ export function Bench({ planner, compare }: { planner: () => void; compare: () =
                 on={(i) => {
                   choose(i)
                   pick(undefined)
-                  oops('')
+                  clear()
                 }}
               />
               <p>
@@ -279,7 +273,7 @@ export function Bench({ planner, compare }: { planner: () => void; compare: () =
               )}
             </fieldset>
             {busy ? (
-              <button className="primary" onClick={() => controller.current?.abort()}>
+              <button className="primary" onClick={stop}>
                 <CircleStop size={18} />
                 停止测试
               </button>
@@ -299,7 +293,7 @@ export function Bench({ planner, compare }: { planner: () => void; compare: () =
               {mode === 2
                 ? 'CPU 计入单线程计算和写出，GPU 计入上传、提交、计算与读回。每轮逐项校验，编译与校验时间单独排除。'
                 : '计时包含派发任务和回传结果，不含创建线程与初始化。'}
-              本机忙碌或浏览器切到后台都会影响测量。
+              本机忙碌或浏览器切到后台都会影响测量。切到后台时会停止测试。
             </p>
           </section>
           {!!records.length && (
@@ -319,7 +313,7 @@ export function Bench({ planner, compare }: { planner: () => void; compare: () =
                     if (!r.mode) change(r.workers)
                     if (r.windowSize) changeWindow(r.windowSize)
                     scale(testSizes.indexOf(r.n))
-                    oops('')
+                    clear()
                   }}
                 >
                   <span>

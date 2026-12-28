@@ -1,0 +1,501 @@
+.bench-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: var(--space);
+}
+.bench-tools button {
+  padding: 15px 18px;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 14px;
+  white-space: normal;
+  border-radius: 13px;
+}
+.bench-tools button:hover {
+  border-color: var(--teal);
+  background: #eef9ef;
+}
+.bench-tools button > svg:first-child {
+  background: var(--mint);
+  color: var(--teal);
+  width: 39px;
+  height: 39px;
+  padding: 9px;
+  border-radius: 10px;
+}
+.bench-tools button > svg:last-child {
+  margin-left: auto;
+  color: var(--teal);
+}
+.bench-tools small {
+  display: block;
+  margin-top: 4px;
+  color: var(--body);
+}
+.evidence-warning {
+  background: #fff1d9;
+  color: #764621;
+}
+.sc-layout {
+  display: grid;
+  grid-template-columns: minmax(345px, 32%) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space);
+}
+.sc-aside,
+.sc-board,
+.sc-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  min-width: 0;
+}
+.sc-lab .block {
+  padding: clamp(18px, 1.7vw, 26px);
+}
+.sc-lab .config,
+.sc-board {
+  gap: 15px;
+}
+.sc-lab .config fieldset {
+  gap: 14px;
+}
+.sc-lab h2,
+.sc-board .tip strong,
+.sc-board .response strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sc-lab h2 {
+  font-size: 20px;
+}
+.sc-lab h2 svg,
+.sc-stage svg {
+  color: var(--teal);
+}
+.sc-board .tip strong,
+.sc-board .response strong {
+  margin-bottom: 3px;
+}
+.sc-lab .subtop,
+.sc-raw {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sc-lab .link {
+  align-self: center;
+}
+.sc-guide {
+  font-size: 12px;
+  color: var(--body);
+}
+.sc-lab summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sc-lab details p {
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.7;
+}
+.sc-label {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #0b6c5c;
+  background: var(--mint);
+  border-radius: 7px;
+  font-weight: 600;
+}
+.sc-label.demo {
+  color: #78501e;
+  background: #ffefcc;
+}
+.sc-board > p {
+  font-size: 13px;
+  margin-top: -7px;
+}
+.sc-chart {
+  background: linear-gradient(135deg, #203f51, #153242);
+  border-radius: 15px;
+  color: #f2fcff;
+  padding: 16px 20px 13px;
+  box-shadow:
+    inset 0 0 0 4px #ffffff0d,
+    0 3px #d1cbbb;
+}
+.sc-switch {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #0d233174;
+  border-radius: 8px;
+}
+.sc-switch button {
+  border-radius: 6px;
+  min-height: 32px;
+  color: #c2d7de;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 14px;
+}
+.sc-switch button:hover {
+  color: white;
+}
+.sc-switch [aria-pressed='true'],
+.sc-switch [aria-pressed='true']:hover {
+  background: #e5f8ef;
+  color: #143744;
+}
+.sc-chart small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #e0f2f5;
+}
+.sc-chart small i {
+  border-top: 3px solid #67e6ca;
+  width: 15px;
+}
+.sc-chart small i + i {
+  margin-left: 7px;
+  border-top: 2px dashed #ffce7a;
+}
+.sc-axes {
+  height: clamp(158px, 22vh, 230px);
+  margin: 30px 15px 32px 63px;
+  position: relative;
+}
+.sc-line {
+  position: absolute;
+  border-top: 1px solid #a1c5c63b;
+  width: 100%;
+}
+.sc-line span {
+  position: absolute;
+  right: calc(100% + 14px);
+  transform: translateY(-53%);
+  font: 13px var(--mono);
+  color: #cae3e7;
+}
+.sc-axes > svg {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.sc-axis {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-left: 1px dashed #bad9d632;
+}
+.sc-axis b {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -1px;
+  transform: translateX(-50%);
+  font: 600 14px var(--mono);
+}
+.sc-axis.picked {
+  border-color: #8ddfccaa;
+  color: #83ffdd;
+}
+.sc-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+}
+.sc-dot:active:not(:disabled) {
+  transform: translate(-50%, -50%);
+}
+.sc-dot:focus-visible {
+  outline-color: #fff;
+}
+.sc-dot span {
+  width: 13px;
+  height: 13px;
+  background: #5ce1bd;
+  border: 2px solid #153548;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #64e3c2;
+}
+.sc-dot:hover span,
+.picked .sc-dot span {
+  border-color: white;
+  background: #1ba990;
+  box-shadow:
+    0 0 0 6px #68f7d22e,
+    0 0 15px #8cffdf70;
+}
+.sc-unit {
+  font-size: 12px;
+  text-align: center;
+  color: #cbe3e8;
+}
+.sc-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.sc-cards button {
+  border: 1px solid var(--line);
+  background: #faf7ed;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 3px;
+  border-radius: 10px;
+}
+.sc-cards strong {
+  font: 700 20px var(--mono);
+}
+.sc-cards small {
+  font-size: 13px;
+}
+.sc-cards [aria-pressed='true'] {
+  border-color: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal);
+  background: var(--mint);
+  color: #0f6559;
+}
+.sc-cards button:hover {
+  border-color: var(--teal);
+}
+.sc-detail {
+  padding: 0 0 0 13px;
+  border-left: 3px solid #32a891;
+}
+.sc-detail div {
+  display: flex;
+  gap: 6px 20px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.sc-detail p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.sc-raw {
+  position: relative;
+  padding-top: 8px;
+  min-height: 36px;
+}
+.sc-raw summary {
+  width: max-content;
+  max-width: 50%;
+}
+.sc-raw button {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.sc-raw details p {
+  margin-top: 18px;
+}
+.sc-raw table {
+  width: 100%;
+  text-align: center;
+  border-collapse: collapse;
+  font: 14px var(--mono);
+  margin-top: 10px;
+}
+.sc-raw td,
+.sc-raw th {
+  padding: 8px 3px;
+  border-bottom: 1px solid var(--line);
+}
+.sc-stage {
+  justify-content: center;
+  align-items: center;
+  min-height: 490px;
+  text-align: center;
+}
+.sc-stage progress {
+  width: min(90%, 310px);
+  accent-color: var(--teal);
+}
+.sc-process {
+  display: grid;
+  gap: 8px;
+  width: min(90%, 360px);
+}
+.sc-process > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--teal);
+  opacity: 0.4;
+}
+.sc-process span {
+  font: 600 14px var(--mono);
+  width: 20px;
+}
+.sc-process i {
+  height: 26px;
+  flex: 1;
+  background: var(--teal);
+  border-radius: 5px;
+}
+.sc-process .testing {
+  opacity: 1;
+}
+.sc-process .testing i {
+  animation: processing 0.7s ease-in-out infinite alternate;
+}
+@keyframes processing {
+  to {
+    transform: translateY(-3px);
+    background: #52c6a9;
+  }
+}
+@media (max-width: 1080px) {
+  .bench-tools button {
+    gap: 8px;
+    padding: 13px 12px;
+  }
+  .bench-tools small {
+    font-size: 12px;
+  }
+  .sc-cards strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 890px) {
+  .sc-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sc-aside {
+    display: contents;
+  }
+  .sc-aside .history {
+    grid-row: 3;
+  }
+  .bench-tools button > svg:last-child {
+    display: none;
+  }
+  .bench-tools button {
+    justify-content: center;
+  }
+  .sc-stage {
+    min-height: 270px;
+  }
+}
+@media (max-width: 690px) {
+  .bench-tools {
+    gap: 6px;
+  }
+  .bench-tools button {
+    flex-direction: column;
+    padding: 10px 2px;
+    gap: 5px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .bench-tools button > svg:first-child {
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+  }
+  .bench-tools small {
+    display: none;
+  }
+  .sc-lab .block {
+    padding: 15px;
+  }
+  .sc-lab h2 {
+    font-size: 17px;
+  }
+  .sc-lab .subtop {
+    gap: 6px;
+  }
+  .sc-chart {
+    padding: 12px 12px 10px;
+  }
+  .sc-switch button {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .sc-chart .subtop {
+    gap: 9px 20px;
+  }
+  .sc-chart small {
+    font-size: 12px;
+  }
+  .sc-cards {
+    gap: 4px;
+  }
+  .sc-cards small span {
+    display: none;
+  }
+  .sc-cards small:after {
+    content: ' 线程';
+  }
+  .sc-cards strong {
+    font-size: 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .sc-axes {
+    margin-left: 54px;
+    margin-top: 24px;
+  }
+  .sc-line span {
+    font-size: 11px;
+  }
+  .sc-raw table {
+    font-size: 12px;
+  }
+  .sc-detail p,
+  .sc-detail div,
+  .sc-lab .link {
+    font-size: 13px;
+  }
+  .sc-raw button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .sc-raw td,
+  .sc-raw th {
+    padding-inline: 1px;
+    overflow-wrap: anywhere;
+  }
+  .sc-raw table {
+    table-layout: fixed;
+  }
+  .sc-raw th:first-child {
+    width: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .bench-tools button {
+    font-size: 12px;
+  }
+  .sc-lab .block {
+    padding: 12px;
+  }
+  .sc-switch button {
+    padding-inline: 8px;
+  }
+  .sc-cards strong {
+    font-size: 13px;
+  }
+  .sc-guide .link {
+    font-size: 12px;
+  }
+}
+.sc-target {
+  min-width: 0;
+  scroll-margin-top: 12px;
+}
+.sc-target:focus-visible {
+  outline-offset: 3px;
+}
+.sc-board .sc-raw summary {
+  min-height: 30px;
+}

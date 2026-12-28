@@ -265,7 +265,7 @@ function Practice({
         )}
         {id >= 4 && (
           <button className="link" onClick={bench}>
-            在本机对比线程速度 <ArrowUpRight size={16} />
+            {id === 4 ? '测一条线程扩展曲线' : '进入本机实测'} <ArrowUpRight size={16} />
           </button>
         )}
         <button className="primary" onClick={() => (done(p) ? next() : changeTab(2))}>

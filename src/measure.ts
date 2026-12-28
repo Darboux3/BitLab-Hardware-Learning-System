@@ -13,12 +13,7 @@ export type RecordSet = {
 
 export const testSizes = [262144, 2097152, 8388608]
 export const sizeNames = ['26 万', '210 万', '839 万']
-export function median(a: number[]) {
-  if (!a.length) throw Error('需要至少一个样本。')
-  const sorted = [...a].sort((x, y) => x - y)
-  const i = Math.floor(a.length / 2)
-  return a.length % 2 ? sorted[i] : (sorted[i - 1] + sorted[i]) / 2
-}
+export { median } from './evidence.ts'
 export const windows = [3, 15, 63]
 export const workersList = [2, 4, 8]
 function recordOK(r: RecordSet) {
@@ -64,7 +59,7 @@ onmessage = ({data: msg})=>{
  if(kind==='init'){
   if(step){
    data=new Uint32Array(end)
-   for(let i=0;i<end;i++)data[i]=i%97
+   for(let i=0;i<end;i++)data[i]=msg.cycle?i%256:i%97
   }
  }else if(kind==='compute'){
    for(let i=start;i<end;i++)if(Math.sin(i*0.001)*Math.cos(i*0.0007)>0.25)answer++
@@ -75,16 +70,15 @@ onmessage = ({data: msg})=>{
  postMessage(answer)
 }
 `
-export async function measure(
-  mode: number,
-  n: number,
-  workers: number,
+type Dispatch = (worker: Worker, msg: object) => Promise<number>
+export async function withCpuPool<T>(
+  count: number,
   signal: AbortSignal,
-  progress: (step: number) => void,
-) {
+  task: (pool: Worker[], message: Dispatch) => Promise<T>,
+): Promise<T> {
+  signal.throwIfAborted()
   const url = URL.createObjectURL(new Blob([kernel], { type: 'text/javascript' }))
   const pool: Worker[] = []
-  const logical = navigator.hardwareConcurrency || 0
   const cancel = () => pool.forEach((w) => w.terminate())
   const aborted = () => new DOMException('已取消', 'AbortError')
   function message(w: Worker, msg: object) {
@@ -96,6 +90,8 @@ export async function measure(
       const clean = () => {
         clearTimeout(timer)
         signal.removeEventListener('abort', stop)
+        w.onmessage = null
+        w.onerror = null
       }
       const stop = () => {
         clean()
@@ -114,11 +110,32 @@ export async function measure(
         clean()
         reject(Error('当前浏览器无法运行本地工作线程。请使用 Chrome 或 Edge 打开离线文件。'))
       }
-      w.postMessage(msg)
+      try {
+        w.postMessage(msg)
+      } catch (e) {
+        clean()
+        reject(e)
+      }
     })
   }
   try {
-    for (let i = 0; i < (mode ? 1 : workers); i++) pool.push(new Worker(url))
+    for (let i = 0; i < count; i++) pool.push(new Worker(url))
+    return await task(pool, message)
+  } finally {
+    cancel()
+    URL.revokeObjectURL(url)
+  }
+}
+
+export async function measure(
+  mode: number,
+  n: number,
+  workers: number,
+  signal: AbortSignal,
+  progress: (step: number) => void,
+) {
+  const logical = navigator.hardwareConcurrency || 0
+  return withCpuPool(mode ? 1 : workers, signal, async (pool, message) => {
     await Promise.all(pool.map((w) => message(w, { kind: 'init', step: mode, end: n })))
     const run = async (b: boolean) => {
       const num = !b || mode ? 1 : workers
@@ -150,10 +167,7 @@ export async function measure(
       progress(i * 2 + 2)
     }
     return { mode, workers, n, at: Date.now(), samples, logical, answer }
-  } finally {
-    cancel()
-    URL.revokeObjectURL(url)
-  }
+  })
 }
 export function csvLog(r: RecordSet) {
   const [a, b] = names(r.mode, r.workers)

@@ -30,6 +30,7 @@ import { Tour } from './Tour'
 import { Handbook } from './Handbook'
 import { Workshop } from './Workshop'
 import { Planner } from './Planner'
+import { ScaleLab } from './ScaleLab'
 import { Bench } from './Bench'
 import { Advanced } from './advanced/Advanced'
 import { topics } from './advanced/course'
@@ -49,7 +50,7 @@ function App() {
   const [screen, setScreen] = useState(0)
   const [returnPage, setReturnPage] = useState(0)
   const [round, setRound] = useState(0)
-  const [planning, plan] = useState<'estimate' | 'measure' | null>(null)
+  const [planning, plan] = useState<'estimate' | 'measure' | 'scale' | null>(null)
   const [feature, showFeature] = useState<'pipeline' | 'tour' | null>(null)
   const [epoch, bump] = useState(0)
   const [modal, open] = useState('')
@@ -77,6 +78,11 @@ function App() {
   const pipeline = () => {
     goPage(2)
     showFeature('pipeline')
+    open('')
+  }
+  const scaleLab = () => {
+    goPage(3)
+    plan('scale')
     open('')
   }
   const planner = () => {
@@ -217,7 +223,7 @@ function App() {
               save={save}
               book={() => goPage(2)}
               shop={() => goPage(1)}
-              bench={() => goPage(3)}
+              bench={id === 4 ? scaleLab : () => goPage(3)}
               ring={ring}
               next={next}
             />
@@ -331,10 +337,13 @@ function App() {
           ) : (
             <Handbook pipeline={pipeline} advanced={advanced} initial={id} go={go} tour={tourStart} />
           )
+        ) : planning === 'scale' ? (
+          <ScaleLab close={() => goPage(3)} lesson={() => go(4)} />
         ) : planning ? (
           <Planner paused={!!modal} initial={planning} close={() => goPage(3)} />
         ) : (
           <Bench
+            scaleLab={scaleLab}
             planner={planner}
             compare={() => {
               goPage(3)

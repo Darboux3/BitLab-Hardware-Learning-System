@@ -83,6 +83,17 @@ function runGPU() {
         } else await d.queue.onSubmittedWorkDone()
         return performance.now() - t
       }
+      // A resident dispatch omits readback from its timed region. Verify the actual
+      // device result afterwards instead of reusing the preceding round-trip copy.
+      async function readResident() {
+        const encoder = d.createCommandEncoder()
+        encoder.copyBufferToBuffer(dst, 0, read, 0, bytes)
+        d.queue.submit([encoder.finish()])
+        await read.mapAsync(GPUMapMode.READ)
+        actual.set(new Uint32Array(read.getMappedRange()))
+        read.unmap()
+        verify()
+      }
       function verify() {
         let s = 0
         for (let i = 0; i < n; i++) {
@@ -95,6 +106,7 @@ function runGPU() {
       await gpu()
       const answer = verify()
       await gpu(true)
+      await readResident()
       reply({ step: 0 })
       const samples: Sample[] = []
       for (let i = 0; i < 5; i++) {
@@ -104,6 +116,7 @@ function runGPU() {
         if (verify() !== answer) throw Error('结果校验未通过，请重新测试。')
         reply({ step: i * 3 + 2 })
         const resident = await gpu(true)
+        await readResident()
         samples.push({ a: i % 2 ? second : first, b: i % 2 ? first : second, resident })
         reply({ step: i * 3 + 3 })
       }
