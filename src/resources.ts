@@ -2,6 +2,7 @@ export type Tool =
   | 'diagnosis'
   | 'scale'
   | 'profile'
+  | 'tone'
   | 'estimate'
   | 'timings'
   | 'trace'
@@ -14,6 +15,7 @@ export const toolNames: Record<Tool, string> = {
   diagnosis: '性能诊断实战',
   scale: '线程扩展曲线',
   profile: 'CPU 热点分析',
+  tone: '验证查表优化',
   estimate: '评估我的程序',
   timings: '复核程序计时',
   trace: '分段时间线',
@@ -24,6 +26,12 @@ export const toolNames: Record<Tool, string> = {
   workshop: '电路工坊',
 }
 const terms: [Tool, string, string, string][] = [
+  [
+    'tone',
+    '查找表 · LUT',
+    '输入只取少数值时，可以提前计算结果再按下标读取。仍需计入准备成本并验证每个输出。',
+    '像素调色 gamma 查表优化 lookup table',
+  ],
   [
     'scale',
     '线程扩展与并行效率',

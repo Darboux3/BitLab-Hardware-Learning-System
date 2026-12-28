@@ -10,32 +10,9 @@
 import { performance } from 'node:perf_hooks'
 import { pathToFileURL } from 'node:url'
 
-function gamma(value) {
-  return Math.round(255 * Math.pow(value / 255, 0.8))
-}
-const lut = Uint8Array.from({ length: 256 }, (_, i) => gamma(i))
-function toneDirect(a, b) {
-  for (let i = 0; i < a.length; i++) b[i] = gamma(a[i])
-}
-function toneTable(a, b) {
-  for (let i = 0; i < a.length; i++) b[i] = lut[a[i]]
-}
-function downsample(a, b) {
-  for (let i = 0; i < b.length; i++) b[i] = (a[2 * i] + a[2 * i + 1] + 1) >> 1
-}
-export function makeImage(n = 1024 * 1024) {
-  if (!Number.isInteger(n) || n <= 0 || n % 2) throw Error('需要偶数个像素。')
-  const src = new Uint8Array(n)
-  const tmp = new Uint8Array(n)
-  const output = new Uint8Array(n / 2)
-  for (let i = 0; i < n; i++) src[i] = (i * 43 + (i >> 6) * 7) & 255
-  return function thumbnail(table) {
-    if (table) toneTable(src, tmp)
-    else toneDirect(src, tmp)
-    downsample(tmp, output)
-    return output
-  }
-}
+import { makeImage } from '../src/tone.ts'
+export { makeImage }
+
 function run() {
   const thumbnail = makeImage()
   const args = process.argv.slice(2)

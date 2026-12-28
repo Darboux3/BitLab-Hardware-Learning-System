@@ -58,7 +58,7 @@ function App() {
   const [returnPage, setReturnPage] = useState(0)
   const [round, setRound] = useState(0)
   const [planning, plan] = useState<
-    'estimate' | 'measure' | 'scale' | 'profile' | 'trace' | 'diagnosis' | null
+    'estimate' | 'measure' | 'scale' | 'profile' | 'tone' | 'trace' | 'diagnosis' | null
   >(null)
   const [revisit, setRevisit] = useState(false)
   const [feature, showFeature] = useState<'pipeline' | 'inference' | 'tour' | null>(null)
@@ -131,6 +131,10 @@ function App() {
     const actions: Record<Tool, () => void> = {
       scale: scaleLab,
       profile: profiler,
+      tone: () => {
+        goPage(3)
+        plan('tone')
+      },
       diagnosis,
       inference,
       pipeline,
@@ -428,8 +432,8 @@ function App() {
               setRevisit(true)
             }}
           />
-        ) : planning === 'profile' ? (
-          <Profiler back={() => goPage(3)} chapter={() => go(7)} />
+        ) : planning === 'profile' || planning === 'tone' ? (
+          <Profiler initialTone={planning === 'tone'} back={() => goPage(3)} chapter={() => go(7)} />
         ) : planning === 'scale' ? (
           <ScaleLab close={() => goPage(3)} lesson={() => go(4)} />
         ) : planning ? (

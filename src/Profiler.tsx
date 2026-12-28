@@ -28,6 +28,7 @@ import {
 } from './profile'
 import { downloadText } from './download'
 import { display } from './timings'
+import { ToneLab } from './ToneLab'
 import './profiler.css'
 
 const position = (f: Frame) =>
@@ -367,7 +368,16 @@ function Analyzer({ p }: { p: Profile }) {
   )
 }
 
-export function Profiler({ back, chapter }: { back: () => void; chapter: () => void }) {
+export function Profiler({
+  back,
+  chapter,
+  initialTone = false,
+}: {
+  back: () => void
+  chapter: () => void
+  initialTone?: boolean
+}) {
+  const [trial, setTrial] = useState(initialTone)
   const file = useRef<HTMLInputElement>(null)
   const request = useRef(0)
   const [value, load] = useState<Profile | null>(demoProfile)
@@ -411,68 +421,97 @@ export function Profiler({ back, chapter }: { back: () => void; chapter: () => v
       <div className="page-heading">
         <div>
           <h1>CPU 热点分析</h1>
-          <p>谁在做计算，谁只是调用了它？选中函数，顺着调用路径寻找优化位置。</p>
+          <p>
+            {trial
+              ? '把幂运算换成查找表，处理一帧会快多少？换一次输入规模，看看结论是否改变。'
+              : '谁在做计算，谁只是调用了它？选中函数，顺着调用路径寻找优化位置。'}
+          </p>
         </div>
-        <div className="row">
-          <button className="secondary" onClick={reset}>
-            {value === demoProfile ? <FlaskConical size={15} /> : <X size={15} />}
-            {value === demoProfile ? '重置样例' : '回到教学样例'}
-          </button>
-          <input
-            type="file"
-            ref={file}
-            hidden
-            accept=".cpuprofile,.json"
-            aria-label="CPU 采样文件"
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              if (f) void read(f)
-              e.target.value = ''
-            }}
-          />
-          <button className="primary" onClick={() => file.current?.click()}>
-            <Upload size={16} />
-            导入 .cpuprofile
-          </button>
-        </div>
+        {!trial && (
+          <div className="row">
+            <button className="secondary" onClick={reset}>
+              {value === demoProfile ? <FlaskConical size={15} /> : <X size={15} />}
+              {value === demoProfile ? '重置样例' : '回到教学样例'}
+            </button>
+            <input
+              type="file"
+              ref={file}
+              hidden
+              accept=".cpuprofile,.json"
+              aria-label="CPU 采样文件"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (f) void read(f)
+                e.target.value = ''
+              }}
+            />
+            <button className="primary" onClick={() => file.current?.click()}>
+              <Upload size={16} />
+              导入 .cpuprofile
+            </button>
+          </div>
+        )}
       </div>
       <div className="hp-info">
-        <button className="link" onClick={() => toggle(!help)} aria-expanded={help}>
-          <CircleHelp size={16} />
-          如何采样与读图？
-        </button>
-        <span>文件只在本页内存中处理，不上传、不写入学习备份。上限 8 MiB。</span>
+        <div className="hp-toggle" role="group" aria-label="热点实验步骤">
+          <button aria-pressed={!trial} onClick={() => setTrial(false)}>
+            采样与火焰图
+          </button>
+          <button
+            aria-pressed={trial}
+            disabled={busy}
+            onClick={() => {
+              toggle(false)
+              setTrial(true)
+            }}
+          >
+            验证查表优化
+          </button>
+        </div>
+        {!trial && (
+          <>
+            <button className="link" onClick={() => toggle(!help)} aria-expanded={help}>
+              <CircleHelp size={16} />
+              如何采样与读图？
+            </button>
+            <span>文件只在本页内存中处理，不上传、不写入学习备份。上限 8 MiB。</span>
+          </>
+        )}
       </div>
-      {help && (
-        <section className="block hp-help">
-          <p>
-            <b>先读教学样例。</b> 找到 applyFilter，看它的自身占比，再切到 gamma。两者都加速 4
-            倍，哪项对全程影响更大？再找到 clamp，切换它的两条路径。
+      {trial && <ToneLab />}
+      <div hidden={trial}>
+        {help && (
+          <section className="block hp-help">
+            <p>
+              <b>先读教学样例。</b> 找到 applyFilter，看它的自身占比，再切到 gamma。两者都加速 4
+              倍，哪项对全程影响更大？再找到 clamp，切换它的两条路径。
+            </p>
+            <p>
+              <b>自己采一次。</b> 在装有 Node.js 24 的项目根目录运行{' '}
+              <code>node --cpu-prof examples/profile-image.mjs</code>。选取新生成的
+              CPU.*.cpuprofile。把文件名换为自己的入口脚本也可以。
+            </p>
+            <p>
+              <b>解释结果。</b>{' '}
+              采样器定期记录调用栈。自身样本数看栈顶，含子调用看栈上出现的函数。一份文件通常只描述一个执行线程，包含运行时和可能的空闲记录。采样间隔会变，百分比不能直接当作精确毫秒数。文件中的绝对路径和查询参数不会写进笔记。
+            </p>
+            <p>
+              <b>验证优化。</b> 切到「验证查表优化」直接运行三种实现。命令行也可运行{' '}
+              <code>node examples/profile-image.mjs --compare</code>
+              ，单独比较逐像素计算和查表的结果与全程耗时。缩短某阶段后，其他函数占比可能上升，即使它们没有变慢。
+            </p>
+          </section>
+        )}
+        {busy ? (
+          <p role="status">正在统计采样…</p>
+        ) : error ? (
+          <p className="tip" role="alert">
+            {error}
           </p>
-          <p>
-            <b>自己采一次。</b> 在装有 Node.js 24 的项目根目录运行{' '}
-            <code>node --cpu-prof examples/profile-image.mjs</code>。选取新生成的
-            CPU.*.cpuprofile。把文件名换为自己的入口脚本也可以。
-          </p>
-          <p>
-            <b>解释结果。</b>{' '}
-            采样器定期记录调用栈。自身样本数看栈顶，含子调用看栈上出现的函数。一份文件通常只描述一个执行线程，包含运行时和可能的空闲记录。采样间隔会变，百分比不能直接当作精确毫秒数。文件中的绝对路径和查询参数不会写进笔记。
-          </p>
-          <p>
-            <b>验证优化。</b> 再运行 <code>node examples/profile-image.mjs --compare</code>
-            ，单独比较逐像素计算和查表的结果与全程耗时。缩短某阶段后，其他函数占比可能上升，即使它们没有变慢。
-          </p>
-        </section>
-      )}
-      {busy ? (
-        <p role="status">正在统计采样…</p>
-      ) : error ? (
-        <p className="tip" role="alert">
-          {error}
-        </p>
-      ) : (
-        value && <Analyzer p={value} key={revision} />
-      )}
+        ) : (
+          value && <Analyzer p={value} key={revision} />
+        )}
+      </div>
     </div>
   )
 }
