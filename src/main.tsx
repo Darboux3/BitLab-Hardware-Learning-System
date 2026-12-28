@@ -17,7 +17,8 @@ import {
   MonitorSmartphone,
   Microscope,
 } from 'lucide-react'
-import { DataPanel } from './DataPanel'
+import { DataPanel, RepairNotice } from './DataPanel'
+import { applyBackup, repairProgress, repairStudy } from './recovery'
 import { chapterOK, progressOK } from './backup'
 import { Lab } from './Lab'
 import { done, useSaved, key, start, type Progress, clickSound } from './state'
@@ -49,8 +50,8 @@ import './advanced/advanced.css'
 const pages = ['学习课堂', '电路工坊', '知识手册', '本机实测', '进阶实验']
 function App() {
   const [id, select] = useSaved<number>(key + '.id', 0, chapterOK)
-  const [progress, put] = useSaved<Progress[]>(key, start(), progressOK)
-  const [study, setStudy] = useSaved(key + '.study', newStudy(), studyOK)
+  const [progress, put, invalidProgress] = useSaved<Progress[]>(key, start(), progressOK, repairProgress)
+  const [study, setStudy, invalidStudy] = useSaved(key + '.study', newStudy(), studyOK, repairStudy)
   const [sound, mute] = useSaved(key + '.sound', false)
   const [reduced, reduce] = useSaved(key + '.motion', matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [screen, setScreen] = useState(0)
@@ -263,6 +264,7 @@ function App() {
           当前浏览器无法保存进度，请允许本地存储。
         </div>
       )}
+      <RepairNotice progress={invalidProgress} study={invalidStudy} />
       <main className={'wrap view-' + screen}>
         {revisit && study.workbook && (
           <button className="link dx-return" onClick={diagnosis}>
@@ -479,16 +481,8 @@ function App() {
                 progress={progress}
                 study={study}
                 restore={(s) => {
-                  localStorage.setItem(key + '.board', JSON.stringify(s.board))
-                  setStudy(
-                    (prev) =>
-                      s.study ?? {
-                        ...prev,
-                        cleared: Object.fromEntries(
-                          Object.entries(prev.cleared).filter(([k]) => k.startsWith('1-')),
-                        ),
-                      },
-                  )
+                  const nextStudy = applyBackup(localStorage, key, s, study)
+                  setStudy(nextStudy)
                   bump((e) => e + 1)
                   put(s.progress)
                   select(s.chapter)
@@ -498,7 +492,8 @@ function App() {
               />
               {clear ? (
                 <div className="response caution">
-                  确认清空 8 章主线、进阶实验和复习记录？此操作无法撤销，电路工坊作品与实测记录会保留。
+                  确认清空 8
+                  章主线、进阶实验、流水线、推理调度、诊断实战和复习记录？此操作无法撤销，电路工坊作品与实测记录会保留。
                   <div className="row">
                     <button className="secondary" onClick={() => ask(false)}>
                       取消

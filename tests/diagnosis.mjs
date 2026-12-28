@@ -95,13 +95,11 @@ await open(async (p) => {
   await c('设置')
   const data = JSON.parse(await download(p, '导出备份'))
   const restore = async (backup) =>
-    p
-      .getByLabel('备份文件')
-      .setInputFiles({
-        name: 'practice.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(backup)),
-      })
+    p.getByLabel('备份文件').setInputFiles({
+      name: 'practice.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(backup)),
+    })
   const invalid = structuredClone(data)
   invalid.study.workbook.rows[0].best.cited = [1, 1]
   await restore(invalid)

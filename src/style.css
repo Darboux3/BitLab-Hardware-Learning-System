@@ -1944,3 +1944,15 @@ dialog::backdrop {
 .lab-top .caption button.adopt-preview:hover {
   background: #b6e7d4;
 }
+
+.repair-notice {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px var(--gutter);
+  line-height: 1.6;
+}
+.repair-notice .link {
+  color: #725020;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

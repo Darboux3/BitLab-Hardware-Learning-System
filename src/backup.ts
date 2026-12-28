@@ -5,6 +5,7 @@ import { studyOK, type Study } from './advanced/study.ts'
 
 export type Snapshot = {
   schema: 'bitlab-1'
+  revision?: 2
   chapter: number
   progress: Progress[]
   board: Circuit
@@ -140,6 +141,7 @@ export function parseBackup(raw: string): Snapshot {
   const data = JSON.parse(raw)
   if (
     data?.schema !== 'bitlab-1' ||
+    (data.revision !== undefined && data.revision !== 2) ||
     !chapterOK(data.chapter) ||
     !progressOK(data.progress) ||
     !boardOK(data.board) ||

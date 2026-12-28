@@ -5,17 +5,27 @@ export const start = () =>
   defaults.map((v, i): Progress => ({ tasks: 0, quiz: 0, miss: [0, 0, 0], v, tab: 0, visited: i === 0 }))
 export const done = (p: Progress) => p.tasks === 3 && p.quiz === 3
 export const key = 'bitlab.course.1'
-export function useSaved<T>(name: string, initial: T, valid?: (value: T) => boolean) {
-  const [value, save] = useState<T>(() => {
+export function useSaved<T>(
+  name: string,
+  initial: T,
+  valid?: (value: T) => boolean,
+  repair?: (input: unknown, blank: T) => T,
+) {
+  const [loaded] = useState(() => {
+    let raw: string | null = null
     try {
-      const raw = localStorage.getItem(name)
-      if (raw === null) return initial
-      const val = JSON.parse(raw) as T
-      return !valid || valid(val) ? val : initial
+      raw = localStorage.getItem(name)
+      if (raw !== null) {
+        const parsed = JSON.parse(raw)
+        if (!valid || valid(parsed)) return { value: parsed as T, rejected: null }
+        if (repair) return { value: repair(parsed, initial), rejected: raw }
+      }
     } catch {
-      return initial
+      // Keep the unreadable input available for the local recovery notice until the page closes.
     }
+    return { value: initial, rejected: repair ? raw : null }
   })
+  const [value, save] = useState<T>(loaded.value)
   useEffect(() => {
     try {
       localStorage.setItem(name, JSON.stringify(value))
@@ -23,7 +33,7 @@ export function useSaved<T>(name: string, initial: T, valid?: (value: T) => bool
       queueMicrotask(() => window.dispatchEvent(new Event('unsaved')))
     }
   }, [value, name])
-  return [value, save] as const
+  return [value, save, loaded.rejected] as const
 }
 let audio: AudioContext | undefined
 export function clickSound(strong = false) {

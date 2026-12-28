@@ -17,11 +17,13 @@ export function DataPanel({
 }) {
   const [pending, set] = useState<Snapshot | null>(null)
   const [message, say] = useState('')
+  const latest = useRef(0)
   const field = useRef<HTMLInputElement>(null)
   const download = () => {
     try {
       const data: Snapshot = {
         schema: 'bitlab-1',
+        revision: 2,
         chapter: id,
         progress,
         board: loadBoard(key + '.board'),
@@ -32,19 +34,23 @@ export function DataPanel({
         JSON.stringify(data),
         'application/json',
       )
-      say('备份包含 8 章主线、5 个进阶实验及对照、复习记录和当前电路。实测记录请另存为 CSV。')
+      say('已导出主线、进阶与对照、流水线、推理调度、诊断实战、复习和当前电路。实测与扩展曲线请另存为 CSV。')
     } catch {
       say('当前浏览器无法读取本地存储，未能生成备份。')
     }
   }
   const read = async (file: File) => {
+    const turn = ++latest.current
     set(null)
+    say('')
     try {
       if (file.size > 200000) throw Error()
       const data = parseBackup(await file.text())
+      if (turn !== latest.current) return
       set(data)
       say('')
     } catch {
+      if (turn !== latest.current) return
       say('无法识别这份备份，请选择由 BitLab 导出的 JSON 文件。当前记录未更改。')
     }
   }
@@ -77,9 +83,11 @@ export function DataPanel({
         <div className="response caution">
           备份中有 {pending.progress.reduce((n, p) => n + p.quiz + p.tasks, 0)} 项主线记录、
           {pending.board.nodes.length} 个电路元件。恢复将覆盖主线进度和电路，实测记录保留。
-          {pending.study
-            ? '进阶与复习记录也将恢复为备份时的状态。'
-            : '这是旧版备份，将保留当前进阶实验记录，重新整理主线错题。'}
+          {!pending.study
+            ? '这是旧版备份，将保留进阶、流水线、推理调度和诊断实战，重新整理主线错题。'
+            : pending.revision !== 2
+              ? '这是旧版备份，将恢复进阶与复习记录。备份中缺少的固定对照、流水线、推理调度和诊断实战将保留当前记录。'
+              : '进阶与对照、流水线、推理调度、诊断实战和复习也将替换为备份时的状态。'}
           <div className="row">
             <button className="secondary" onClick={() => set(null)}>
               取消
@@ -99,6 +107,27 @@ export function DataPanel({
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+export function RepairNotice({ progress, study }: { progress: string | null; study: string | null }) {
+  const [dismissed, hide] = useState(false)
+  if (dismissed || (progress === null && study === null)) return null
+  const original = { ...(progress !== null ? { progress } : {}), ...(study !== null ? { study } : {}) }
+  return (
+    <div className="warning repair-notice" role="status">
+      <span>部分本地记录无法读取，已保留通过校验的章节和实验。刷新前可另存原始记录用于排查。</span>
+      <button
+        className="link"
+        onClick={() => downloadText('BitLab-待修复记录.txt', JSON.stringify(original, null, 2), 'text/plain')}
+      >
+        <Download size={15} />
+        另存原始记录
+      </button>
+      <button className="link" onClick={() => hide(true)}>
+        知道了
+      </button>
     </div>
   )
 }
