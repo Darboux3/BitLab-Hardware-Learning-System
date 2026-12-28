@@ -24,3 +24,13 @@
 **复测。** 43 组单元测试通过，含 [分工、顺序与统计](../tests/scaling.test.mjs)。两项新测量与原有三个实测均在 Chrome 完成结果校验。曲线、原始 CSV、停止、换页、刷新和六种宽度的交互检查见[浏览器用例](../tests/scaling.mjs)。同一台机器的一次 2,097,152 项实验中，三角函数从 1 到 8 个 Worker 的中位数由 61.45 降到 8.40 ms，数组求和从 4 到 8 个 Worker 由 0.70 上升到 0.87 ms。两组都触发了波动警告，数值仅为这次检查的观察。
 
 概念依据见 [HPC Wiki 的固定工作量扩展与效率](https://hpc-wiki.info/hpc/Scaling)、[MDN 对逻辑处理器数的说明](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/hardwareConcurrency)。
+
+## 第二轮　从计时走到函数
+
+**核验。** 给第一轮的单文件提供一个由 Node.js 录制的、含 401 个样本的 `.cpuprofile`，两个导入入口都只能识别 CSV，提示表头有误。直接查看录制文件时，核心函数 `project` 的节点计数为 394，样本序列中出现 395 次。计数口径需要明确。
+
+**计划和改动。** 增加「本机实测 → CPU 热点分析」和[可重现的图像调色示例](../examples/profile-image.mjs)。优先统计实际的 `samples` 序列，缺失时才使用节点的 `hitCount`。保留运行时、空闲等样本为分母。用同一批样本连接火焰图、调用路径、函数汇总和假设加速上限。递归栈上同一函数的包含样本只计一次。横向宽度表示样本份额，左右位置不代表先后。采样、实际计时和结果一致性校验分步进行。文件和原始函数名不写入进度，导出的分析报告使用匿名编号。原有 CSV 入口遇到这种文件时提示正确入口。
+
+**复测。** 48 组单元测试通过。对[一万层调用栈、重复函数、不完整文件](../tests/profile.test.mjs)和[实际录制文件、分支缩放、搜索、匿名导出与七种窗口宽度](../tests/profile.mjs)完成核验。修正了切换样例后仍停在旧分支的问题。一次直接计算采到 203 个样本，查表版本只有 27 个，系统提示补充采样。用 `--compare` 单独交替运行七轮，两种输出逐字节相同。函数样本份额不能直接换算成节省的毫秒数。
+
+参考 [Node.js 采样命令](https://nodejs.org/api/cli.html#--cpu-prof)、[V8 采样格式](https://chromedevtools.github.io/devtools-protocol/tot/Profiler/)和 [Chrome 的自身耗时与总耗时](https://developer.chrome.com/docs/devtools/performance/reference)。

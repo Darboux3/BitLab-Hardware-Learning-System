@@ -1,3 +1,4 @@
+import { profileHint } from './profile'
 import { useMemo, useRef, useState, useEffect } from 'react'
 import {
   FileSpreadsheet,
@@ -188,6 +189,11 @@ export function TimingCheck({
   const read = async (file: File) => {
     const n = ++request.current
     clear()
+    if (file.name.toLowerCase().endsWith('.cpuprofile')) {
+      wait(false)
+      fail(profileHint)
+      return
+    }
     fail('')
     wait(true)
     try {

@@ -1,6 +1,6 @@
 .bench-tools {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: var(--space);
 }
@@ -498,4 +498,28 @@
 }
 .sc-board .sc-raw summary {
   min-height: 30px;
+}
+@media (max-width: 1190px) {
+  .bench-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 690px) {
+  .bench-tools button {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .bench-tools button > svg:first-child {
+    width: 27px;
+    height: 27px;
+  }
+}
+@media (max-width: 380px) {
+  .bench-tools button {
+    padding-inline: 4px;
+    gap: 4px;
+    font-size: 12px;
+  }
 }

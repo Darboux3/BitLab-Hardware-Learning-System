@@ -117,14 +117,12 @@ export async function runScaling(
       pool.map((w, i) => message(w, { kind: 'init', step: workload, cycle: true, end: capacityFor(i, n) })),
     )
     const jobs = counts.map((num) =>
-      pool
-        .slice(0, num)
-        .map((w, i) => ({
-          w,
-          msg: workload
-            ? { kind: 'read', step: 1, start: 0, end: n / num }
-            : { kind: 'compute', start: (i * n) / num, end: ((i + 1) * n) / num },
-        })),
+      pool.slice(0, num).map((w, i) => ({
+        w,
+        msg: workload
+          ? { kind: 'read', step: 1, start: 0, end: n / num }
+          : { kind: 'compute', start: (i * n) / num, end: ((i + 1) * n) / num },
+      })),
     )
     let expected: number | undefined = workload ? n * 127.5 : undefined
     async function batch(idx: number, repeats: number) {

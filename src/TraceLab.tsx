@@ -1,3 +1,4 @@
+import { profileHint } from './profile'
 import { useMemo, useState, useRef } from 'react'
 import { Download, FileInput, Timer, Lightbulb, X, Upload, ArrowRight } from 'lucide-react'
 import { TracePlayer } from './TracePlayer'
@@ -153,6 +154,11 @@ export function TraceLab({
   }
   async function load(blob: File) {
     const id = ++ticket.current
+    if (blob.name.toLowerCase().endsWith('.cpuprofile')) {
+      wait(false)
+      error(profileHint)
+      return
+    }
     wait(true)
     error('')
     try {

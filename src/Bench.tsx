@@ -3,6 +3,7 @@ import { useTrial } from './useTrial'
 import { ChartSpline, ChevronRight } from 'lucide-react'
 import {
   Activity,
+  Flame,
   Download,
   CheckCircle2,
   CircleStop,
@@ -148,10 +149,12 @@ function Result({ r }: { r: RecordSet }) {
 export function Bench({
   planner,
   compare,
+  profiler,
   scaleLab,
 }: {
   planner: () => void
   compare: () => void
+  profiler: () => void
   scaleLab: () => void
 }) {
   const [history, log] = useSaved<RecordSet[]>(key + '.runs', [], Array.isArray)
@@ -178,6 +181,7 @@ export function Bench({
   }
   const tools = [
     { name: '线程扩展曲线', hint: '对比 1、2、4、8 个 Worker', icon: ChartSpline, go: scaleLab },
+    { name: 'CPU 热点分析', hint: '读采样与调用火焰图', icon: Flame, go: profiler },
     { name: '评估我的程序', hint: '比较 CPU 和 GPU 方案', icon: BarChart3, go: planner },
     { name: '复核程序计时', hint: '导入计时与分段轨迹', icon: CheckCircle2, go: compare },
   ]
