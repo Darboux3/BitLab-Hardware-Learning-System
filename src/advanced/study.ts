@@ -2,6 +2,7 @@ import { blankExperiments, experimentsOK, intIn, modelKeys, objectLike, type Exp
 import { topics } from './course.ts'
 import { course, type Question } from '../course.ts'
 import { servingOK, type Serving } from '../serving.ts'
+import { workbookOK, type Workbook } from '../diagnosis/workbook.ts'
 import { pipeOK, type PipeState } from '../pipeline.ts'
 import type { Progress } from '../state'
 
@@ -12,6 +13,7 @@ export interface Study {
   pins?: Partial<Experiments>
   pipe?: PipeState
   serving?: Serving
+  workbook?: Workbook
   scores: ExtraProgress[]
   cleared: Record<string, number>
 }
@@ -50,6 +52,7 @@ export function studyOK(s: Study) {
     experimentsOK(s.labs) &&
     (s.pipe === undefined || pipeOK(s.pipe)) &&
     (s.serving === undefined || servingOK(s.serving)) &&
+    (s.workbook === undefined || workbookOK(s.workbook)) &&
     (s.pins === undefined ||
       (objectLike(s.pins) &&
         Object.keys(s.pins).every((k) => modelKeys.includes(k as keyof Experiments)) &&

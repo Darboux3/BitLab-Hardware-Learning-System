@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTrial } from './useTrial'
-import { ChartSpline, ChevronRight } from 'lucide-react'
+import { ScanSearch, ChartSpline, ChevronRight } from 'lucide-react'
 import {
   Activity,
   Flame,
@@ -147,11 +147,15 @@ function Result({ r }: { r: RecordSet }) {
   )
 }
 export function Bench({
+  diagnosis,
+  passed,
   planner,
   compare,
   profiler,
   scaleLab,
 }: {
+  diagnosis: () => void
+  passed: number
   planner: () => void
   compare: () => void
   profiler: () => void
@@ -193,6 +197,13 @@ export function Bench({
           <p>在浏览器中运行两种实现，用你电脑的真实数据检验猜想。</p>
         </div>
         <div className="row">
+          <button aria-label="性能诊断实战" className="block dx-bench" disabled={busy} onClick={diagnosis}>
+            <ScanSearch size={24} />
+            <span>
+              性能诊断实战<small>5 组教学案例 · 已通过 {passed}/10</small>
+            </span>
+            <ChevronRight size={16} />
+          </button>
           <div className="logical">
             <Art id={2} />
             <div>

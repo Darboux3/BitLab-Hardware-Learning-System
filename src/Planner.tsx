@@ -50,15 +50,7 @@ function results(plan: Plan) {
 }
 const strings = (p: Plan) => Object.fromEntries(Object.entries(p).map(([k, n]) => [k, String(n)]))
 type Step = 'estimate' | 'measure' | 'trace'
-export function Planner({
-  close,
-  initial,
-  paused,
-}: {
-  close: () => void
-  initial: 'estimate' | 'measure'
-  paused: boolean
-}) {
+export function Planner({ close, initial, paused }: { close: () => void; initial: Step; paused: boolean }) {
   const [mode, setMode] = useState<Step>(initial)
   const [traceSource, trace] = useState(0)
   const [visit, restart] = useState(0)

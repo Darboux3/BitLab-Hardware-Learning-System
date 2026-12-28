@@ -29,6 +29,9 @@ import { newServing } from './serving'
 import { PipelineLab } from './PipelineLab'
 import { goals } from './pipeline'
 import { Tour } from './Tour'
+import { Diagnosis } from './diagnosis/Diagnosis'
+import { clearedCount, groupTitle } from './diagnosis/workbook'
+import type { Tool } from './resources'
 import { Handbook } from './Handbook'
 import { Workshop } from './Workshop'
 import { Planner } from './Planner'
@@ -53,7 +56,10 @@ function App() {
   const [screen, setScreen] = useState(0)
   const [returnPage, setReturnPage] = useState(0)
   const [round, setRound] = useState(0)
-  const [planning, plan] = useState<'estimate' | 'measure' | 'scale' | 'profile' | null>(null)
+  const [planning, plan] = useState<
+    'estimate' | 'measure' | 'scale' | 'profile' | 'trace' | 'diagnosis' | null
+  >(null)
+  const [revisit, setRevisit] = useState(false)
   const [feature, showFeature] = useState<'pipeline' | 'inference' | 'tour' | null>(null)
   const [epoch, bump] = useState(0)
   const [modal, open] = useState('')
@@ -70,6 +76,7 @@ function App() {
   }
   const goPage = (n: number) => {
     setScreen(n)
+    setRevisit(false)
     showFeature(null)
     plan(null)
     window.scrollTo({ top: 0 })
@@ -95,6 +102,11 @@ function App() {
     }))
     inference()
   }
+  const diagnosis = () => {
+    goPage(3)
+    plan('diagnosis')
+    open('')
+  }
   const profiler = () => {
     goPage(3)
     plan('profile')
@@ -113,6 +125,28 @@ function App() {
     setStudy((prev) => ({ ...prev, current }))
     goPage(4)
     open('')
+  }
+  const launch = (key: Tool) => {
+    const actions: Record<Tool, () => void> = {
+      scale: scaleLab,
+      profile: profiler,
+      diagnosis,
+      inference,
+      pipeline,
+      estimate: planner,
+      tour: tourStart,
+      workshop: () => goPage(1),
+      matrix: () => advanced(1),
+      timings: () => {
+        goPage(3)
+        plan('measure')
+      },
+      trace: () => {
+        goPage(3)
+        plan('trace')
+      },
+    }
+    actions[key]()
   }
   const go = (i: number) => {
     select(i)
@@ -230,6 +264,12 @@ function App() {
         </div>
       )}
       <main className={'wrap view-' + screen}>
+        {revisit && study.workbook && (
+          <button className="link dx-return" onClick={diagnosis}>
+            <ChevronRight size={15} />
+            回到诊断复盘 · {groupTitle(study.workbook.current)}
+          </button>
+        )}
         {screen === 0 ? (
           <>
             <Lab
@@ -366,6 +406,7 @@ function App() {
             <Tour go={go} back={() => showFeature(null)} />
           ) : (
             <Handbook
+              launch={launch}
               inference={inference}
               pipeline={pipeline}
               advanced={advanced}
@@ -374,6 +415,17 @@ function App() {
               tour={tourStart}
             />
           )
+        ) : planning === 'diagnosis' ? (
+          <Diagnosis
+            state={study.workbook}
+            save={(workbook) => setStudy((prev) => ({ ...prev, workbook }))}
+            back={() => goPage(3)}
+            ring={ring}
+            practice={(tool) => {
+              launch(tool)
+              setRevisit(true)
+            }}
+          />
         ) : planning === 'profile' ? (
           <Profiler back={() => goPage(3)} chapter={() => go(7)} />
         ) : planning === 'scale' ? (
@@ -382,6 +434,8 @@ function App() {
           <Planner paused={!!modal} initial={planning} close={() => goPage(3)} />
         ) : (
           <Bench
+            diagnosis={diagnosis}
+            passed={clearedCount(study.workbook)}
             profiler={profiler}
             scaleLab={scaleLab}
             planner={planner}
@@ -557,6 +611,16 @@ function App() {
                     {mastered(study.scores[i], i) ? <Check size={15} /> : <ChevronRight size={15} />}
                   </button>
                 ))}
+                <button onClick={diagnosis}>
+                  <span>性能诊断实战</span>
+                  <small>通过 {clearedCount(study.workbook)}/10</small>
+                  <ChevronRight size={15} />
+                </button>
+                <button onClick={inference}>
+                  <span>推理调度实验</span>
+                  <small>4 条请求 · 2 种策略</small>
+                  <ChevronRight size={15} />
+                </button>
                 <button onClick={pipeline}>
                   <span>CPU 流水线</span>
                   <small>
