@@ -34,3 +34,15 @@
 **复测。** 48 组单元测试通过。对[一万层调用栈、重复函数、不完整文件](../tests/profile.test.mjs)和[实际录制文件、分支缩放、搜索、匿名导出与七种窗口宽度](../tests/profile.mjs)完成核验。修正了切换样例后仍停在旧分支的问题。一次直接计算采到 203 个样本，查表版本只有 27 个，系统提示补充采样。用 `--compare` 单独交替运行七轮，两种输出逐字节相同。函数样本份额不能直接换算成节省的毫秒数。
 
 参考 [Node.js 采样命令](https://nodejs.org/api/cli.html#--cpu-prof)、[V8 采样格式](https://chromedevtools.github.io/devtools-protocol/tot/Profiler/)和 [Chrome 的自身耗时与总耗时](https://developer.chrome.com/docs/devtools/performance/reference)。
+
+## 第三轮　可用容量与请求等待
+
+**核验。** 在第二轮的单文件上，默认 7B 模型、16 GiB 显卡和 2 GiB 预留下，4096 token 的单条请求余量 0.46 GiB，改为两条时超出 0.04 GiB。实验只能显示容量，无法说明另一条要等多久，手册查不到 TTFT。
+
+**计划和改动。** 用已有的显存公式为四条请求安排槽位。可从「进阶实验 → 大模型显存」带入显卡和模型，也可以从「知识手册 → 推理调度实验」独立进入。复制参数时保留调度台的到达时间、输入、输出与并发槽位。固定批次等待整批结束，连续批处理在每步结束后接纳新请求。都按到达次序，遇到无法单独容纳的请求立即拒绝。按输入和计划输出预留整段 KV，完成后释放。选择请求行可追踪首个 token 等待时间、后续平均间隔、最长间隔和端到端耗时。
+
+时钟为人为设定。一次预填充花费 `1 + 输入 token 总数 ÷ 256` ms，得到首个 token。之后每步解码花费 `3 + 0.5 × 活跃请求数` ms。新输入占用计算时，已有请求暂停生成。省略网络、分块预填充、抢占、分页、前缀共享、算子与设备差异。调度结论只适用于这个模型。
+
+**复测。** 52 组单元测试通过。[500 组可重现负载](../tests/serving.test.mjs)逐步检查输出、队列、先后次序、缓存上限和释放，一并验证只有一个输出、容量恰好够用、拒绝一部分和拒绝全部的情况。[浏览器检查](../tests/serving.mjs)覆盖参数传递、手动和自动播放、刷新、导出、旧记录兼容与八档屏宽。默认「长短交错」在两个槽位上，固定批次与连续批处理的平均 TTFT 分别为 31.75 和 14 ms，但 A 最长输出间隔由 4 增至 7 ms。切到「显存紧张」后单增槽位无效，将权重改为 8 bit 才能同时接收多条请求。
+
+参考 [Orca 的逐步调度](https://www.usenix.org/conference/osdi22/presentation/yu)、[Transformers 连续批处理的实现](https://huggingface.co/docs/transformers/main/continuous_batching_architecture)与 [NVIDIA AIPerf 指标定义](https://docs.nvidia.com/aiperf/reference/ai-perf-metrics-reference)。

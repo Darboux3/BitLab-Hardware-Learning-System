@@ -36,6 +36,7 @@ type Props = {
   go: (i: number) => void
   bench: () => void
   pipeline: () => void
+  inference: () => void
   paused: boolean
   ring: () => void
 }
@@ -69,7 +70,7 @@ export function Advanced(props: Props) {
     </div>
   )
 }
-function Experiment({ study, save, choose, go, bench, paused, ring }: Props) {
+function Experiment({ inference, study, save, choose, go, bench, paused, ring }: Props) {
   const { current: id } = study,
     t = topics[id],
     progress = study.scores[id]
@@ -329,7 +330,14 @@ function Experiment({ study, save, choose, go, bench, paused, ring }: Props) {
           ) : id === 3 ? (
             <WarpPanel {...bind('warp')} />
           ) : (
-            <BudgetPanel {...bind('budget')} />
+            <>
+              <BudgetPanel {...bind('budget')} />
+              {!preview && (
+                <button className="sv-launch" onClick={inference}>
+                  用这张卡模拟推理调度 <ChevronRight size={16} />
+                </button>
+              )}
+            </>
           )}
         </div>
       </section>

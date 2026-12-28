@@ -9,9 +9,11 @@ export function Handbook({
   go,
   tour,
   pipeline,
+  inference,
   advanced,
 }: {
   pipeline: () => void
+  inference: () => void
   advanced: (i: number) => void
   initial: number
   go: (i: number) => void
@@ -71,6 +73,10 @@ export function Handbook({
           <button onClick={pipeline}>
             <Art id={2} />
             CPU 流水线
+          </button>
+          <button onClick={inference}>
+            <Art id={7} />
+            推理调度实验
           </button>
           {course.map((c, i) => (
             <button className={id === i && !filter ? 'active' : ''} key={i} onClick={() => choose(i)}>

@@ -24,6 +24,8 @@ import { done, useSaved, key, start, type Progress, clickSound } from './state'
 import { course } from './course'
 import { pad } from './model'
 import { Art, Mascot } from './Art'
+import { InferenceLab } from './InferenceLab'
+import { newServing } from './serving'
 import { PipelineLab } from './PipelineLab'
 import { goals } from './pipeline'
 import { Tour } from './Tour'
@@ -52,7 +54,7 @@ function App() {
   const [returnPage, setReturnPage] = useState(0)
   const [round, setRound] = useState(0)
   const [planning, plan] = useState<'estimate' | 'measure' | 'scale' | 'profile' | null>(null)
-  const [feature, showFeature] = useState<'pipeline' | 'tour' | null>(null)
+  const [feature, showFeature] = useState<'pipeline' | 'inference' | 'tour' | null>(null)
   const [epoch, bump] = useState(0)
   const [modal, open] = useState('')
   const [clear, ask] = useState(false)
@@ -80,6 +82,18 @@ function App() {
     goPage(2)
     showFeature('pipeline')
     open('')
+  }
+  const inference = () => {
+    goPage(2)
+    showFeature('inference')
+    open('')
+  }
+  const fromBudget = () => {
+    setStudy((prev) => ({
+      ...prev,
+      serving: { ...(prev.serving ?? newServing()), memory: { ...prev.labs.budget } },
+    }))
+    inference()
   }
   const profiler = () => {
     goPage(3)
@@ -319,6 +333,7 @@ function App() {
             study={study}
             save={setStudy}
             choose={advanced}
+            inference={fromBudget}
             pipeline={pipeline}
             go={go}
             bench={() => goPage(3)}
@@ -328,7 +343,16 @@ function App() {
         ) : screen === 1 ? (
           <Workshop key={epoch} />
         ) : screen === 2 ? (
-          feature === 'pipeline' ? (
+          feature === 'inference' ? (
+            <InferenceLab
+              state={study.serving}
+              save={(serving) => setStudy((prev) => ({ ...prev, serving }))}
+              paused={!!modal}
+              memory={study.labs.budget}
+              back={() => showFeature(null)}
+              budget={() => advanced(4)}
+            />
+          ) : feature === 'pipeline' ? (
             <PipelineLab
               state={study.pipe}
               save={(pipe) => setStudy((prev) => ({ ...prev, pipe }))}
@@ -341,7 +365,14 @@ function App() {
           ) : feature === 'tour' ? (
             <Tour go={go} back={() => showFeature(null)} />
           ) : (
-            <Handbook pipeline={pipeline} advanced={advanced} initial={id} go={go} tour={tourStart} />
+            <Handbook
+              inference={inference}
+              pipeline={pipeline}
+              advanced={advanced}
+              initial={id}
+              go={go}
+              tour={tourStart}
+            />
           )
         ) : planning === 'profile' ? (
           <Profiler back={() => goPage(3)} chapter={() => go(7)} />
